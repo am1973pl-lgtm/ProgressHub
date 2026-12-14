@@ -414,7 +414,7 @@
             width: 100%;
             height: auto;
             display: block;
-            filter: brightness(1.2) contrast(1.03);
+            filter: brightness(1.18) contrast(1.03);
             user-select: none;
         }
         .muscle-hotspot {
@@ -690,6 +690,7 @@
                         <option value="Klatka">Klatka</option>
                         <option value="Plecy">Plecy</option>
                         <option value="Nogi">Nogi</option>
+                        <option value="Łydki">Łydki</option>
                         <option value="Barki">Barki</option>
                         <option value="Biceps">Biceps</option>
                         <option value="Triceps">Triceps</option>
@@ -783,6 +784,7 @@
                         <option value="Klatka">Klatka</option>
                         <option value="Plecy">Plecy</option>
                         <option value="Nogi">Nogi</option>
+                        <option value="Łydki">Łydki</option>
                         <option value="Barki">Barki</option>
                         <option value="Biceps">Biceps</option>
                         <option value="Triceps">Triceps</option>
@@ -846,7 +848,12 @@
                         <button type="button" class="muscle-hotspot" data-muscle="Biceps" title="Biceps — dwugłowy i ramienny" onclick="inspectMuscle('Biceps')" style="left: 69%; top: 27%; width: 14%; height: 10%;"></button>
                         <button type="button" class="muscle-hotspot" data-muscle="Przedramiona" title="Przedramiona — zginacze i prostowniki" onclick="inspectMuscle('Przedramiona')" style="left: 12%; top: 37%; width: 14%; height: 12%;"></button>
                         <button type="button" class="muscle-hotspot" data-muscle="Przedramiona" title="Przedramiona — zginacze i prostowniki" onclick="inspectMuscle('Przedramiona')" style="left: 74%; top: 37%; width: 14%; height: 12%;"></button>
-                        <button type="button" class="muscle-hotspot" data-muscle="Nogi" title="Nogi — czworogłowe, przywodziciele i podudzia" onclick="inspectMuscle('Nogi')" style="left: 31%; top: 48%; width: 38%; height: 45%;"></button>
+                        <!-- Uda przód (lewe i prawe) -->
+                        <button type="button" class="muscle-hotspot" data-muscle="Nogi" title="Udo przód — lewe (czworogłowy i przywodziciele)" onclick="inspectMuscle('Nogi')" style="left: 32%; top: 48%; width: 17%; height: 22%;"></button>
+                        <button type="button" class="muscle-hotspot" data-muscle="Nogi" title="Udo przód — prawe (czworogłowy i przywodziciele)" onclick="inspectMuscle('Nogi')" style="left: 51%; top: 48%; width: 17%; height: 22%;"></button>
+                        <!-- Łydki przód (lewa i prawa) -->
+                        <button type="button" class="muscle-hotspot" data-muscle="Łydki" title="Łydka przód — lewa" onclick="inspectMuscle('Łydki')" style="left: 34%; top: 73%; width: 13%; height: 18%;"></button>
+                        <button type="button" class="muscle-hotspot" data-muscle="Łydki" title="Łydka przód — prawa" onclick="inspectMuscle('Łydki')" style="left: 53%; top: 73%; width: 13%; height: 18%;"></button>
                     </div>
                 </div>
 
@@ -862,7 +869,14 @@
                         <button type="button" class="muscle-hotspot" data-muscle="Triceps" title="Triceps — trójgłowy ramienia" onclick="inspectMuscle('Triceps')" style="left: 69%; top: 27%; width: 14%; height: 10%;"></button>
                         <button type="button" class="muscle-hotspot" data-muscle="Przedramiona" title="Przedramiona" onclick="inspectMuscle('Przedramiona')" style="left: 12%; top: 37%; width: 14%; height: 12%;"></button>
                         <button type="button" class="muscle-hotspot" data-muscle="Przedramiona" title="Przedramiona" onclick="inspectMuscle('Przedramiona')" style="left: 74%; top: 37%; width: 14%; height: 12%;"></button>
-                        <button type="button" class="muscle-hotspot" data-muscle="Nogi" title="Nogi — pośladkowe, kulszowo-goleniowe i łydki" onclick="inspectMuscle('Nogi')" style="left: 31%; top: 42%; width: 38%; height: 51%;"></button>
+                        <!-- Pośladki -->
+                        <button type="button" class="muscle-hotspot" data-muscle="Nogi" title="Pośladki" onclick="inspectMuscle('Nogi')" style="left: 33%; top: 43%; width: 34%; height: 14%;"></button>
+                        <!-- Dwugłowe ud tył (lewe i prawe udo oddzielnie) -->
+                        <button type="button" class="muscle-hotspot" data-muscle="Nogi" title="Dwugłowy uda tył — lewe" onclick="inspectMuscle('Nogi')" style="left: 33%; top: 58%; width: 15%; height: 14%;"></button>
+                        <button type="button" class="muscle-hotspot" data-muscle="Nogi" title="Dwugłowy uda tył — prawe" onclick="inspectMuscle('Nogi')" style="left: 52%; top: 58%; width: 15%; height: 14%;"></button>
+                        <!-- Same łydki tył (lewa i prawa oddzielnie) -->
+                        <button type="button" class="muscle-hotspot" data-muscle="Łydki" title="Łydka tył — lewa" onclick="inspectMuscle('Łydki')" style="left: 34%; top: 73%; width: 13%; height: 17%;"></button>
+                        <button type="button" class="muscle-hotspot" data-muscle="Łydki" title="Łydka tył — prawa" onclick="inspectMuscle('Łydki')" style="left: 53%; top: 73%; width: 13%; height: 17%;"></button>
                     </div>
                 </div>
             </div>
@@ -1022,6 +1036,7 @@
             'Klatka',
             'Plecy',
             'Nogi',
+            'Łydki',
             'Barki',
             'Biceps',
             'Triceps',
@@ -1037,13 +1052,15 @@
             'Przedramiona': 'Przód i tył (czerwono-różowy): zginacze i prostowniki nadgarstka oraz palców.',
             'Brzuch': 'Przód (zielony): mięsień prosty brzucha oraz mięśnie skośne.',
             'Plecy': 'Tył: kaptury (czerwony/koralowy), najszersze grzbietu (niebieski) oraz prostowniki grzbietu (fioletowy).',
-            'Nogi': 'Przód: czworogłowe (niebieski), przywodziciele/biodra (jasnofioletowy), łydki/podudzia (zielony); Tył: pośladkowe (pomarańczowy/brzoskwiniowy), kulszowo-goleniowe (niebieski), łydki (zielony).'
+            'Nogi': 'Przód: czworogłowe (niebieski) i przywodziciele/biodra (jasnofioletowy); Tył: pośladkowe (pomarańczowy/brzoskwiniowy) oraz dwugłowe / kulszowo-goleniowe ud (niebieski).',
+            'Łydki': 'Przód i tył podudzia (zielony): mięśnie łydki / podudzia (wspięcia na palce, praca podudzi).'
         };
 
         const MUSCLE_EXERCISES = {
             'Klatka': ['Wyciskanie leżąc', 'Wyciskanie hantli skos', 'Rozpiętki na maszynie', 'Dipy na poręczach'],
             'Plecy': ['Wiosłowanie sztangą', 'Ściąganie drążka wyciągu', 'Podciąganie na drążku', 'Martwy ciąg'],
-            'Nogi': ['Przysiad ze sztangą', 'Wypychanie na suwnicy', 'Uginanie nóg leżąc', 'Wspięcia na palce'],
+            'Nogi': ['Przysiad ze sztangą', 'Wypychanie na suwnicy', 'Uginanie nóg leżąc', 'Rumuński martwy ciąg'],
+            'Łydki': ['Wspięcia na palce stojąc', 'Wspięcia na palce siedząc', 'Wspięcia na suwnicy'],
             'Barki': ['Wyciskanie żołnierskie', 'Wznosy hantli bokiem', 'Odwrotne rozpiętki', 'Szrugsy'],
             'Biceps': ['Uginanie ramion ze sztangą', 'Uginanie hantli z supinacją', 'Uginanie na modlitewniku', 'Młotki'],
             'Triceps': ['Wyprosty na wyciągu', 'Wyciskanie francuskie', 'Dipy na poręczach', 'Wyciskanie wąsko'],
