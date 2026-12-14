@@ -4,225 +4,853 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>Dziennik Treningowy</title>
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#121212">
+    <title>ProgresHub — Dziennik Treningowy</title>
     <style>
         :root {
-            --bg: #121212;
-            --card: #1e1e1e;
-            --primary: #bb86fc;
-            --secondary: #03dac6;
-            --text: #ffffff;
-            --text-muted: #a0a0a0;
-            --danger: #cf6679;
+            --bg: #0f1115;
+            --card: #181b21;
+            --card-alt: #22262f;
+            --primary: #8b5cf6;
+            --primary-hover: #7c3aed;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+            --text: #f3f4f6;
+            --text-muted: #9ca3af;
+            --danger: #ef4444;
+            --border: #2d323e;
         }
-        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
         body {
             background-color: var(--bg);
             color: var(--text);
             margin: 0;
-            padding: 16px;
-            padding-bottom: 80px;
+            padding: 14px;
+            padding-bottom: 90px;
         }
-        h1, h2 { margin-top: 0; font-size: 1.4rem; }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        header h1 { margin: 0; font-size: 1.35rem; letter-spacing: -0.5px; }
+        header span { color: var(--primary); }
+        .badge {
+            background: var(--card-alt);
+            border: 1px solid var(--border);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        /* Pasek timera */
+        .timer-bar {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .timer-display {
+            font-size: 1.6rem;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            color: var(--secondary);
+            min-width: 78px;
+        }
+        .timer-display.running { color: var(--accent); }
+        .timer-controls { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+        .timer-btn {
+            background: var(--card-alt);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 7px 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            width: auto;
+        }
+        .timer-btn.active { border-color: var(--primary); color: var(--primary); }
+        .timer-btn.stop { background: rgba(239, 68, 68, 0.15); color: var(--danger); border-color: rgba(239, 68, 68, 0.3); }
+
+        /* Karty i formularze */
         .card {
             background: var(--card);
+            border: 1px solid var(--border);
             padding: 16px;
-            border-radius: 12px;
-            margin-bottom: 16px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            border-radius: 14px;
+            margin-bottom: 14px;
         }
-        label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 4px; }
+        h2 { margin: 0 0 12px 0; font-size: 1.1rem; }
+        label { display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px; font-weight: 500; }
         input, select {
             width: 100%;
-            padding: 12px;
+            padding: 11px 12px;
             margin-bottom: 12px;
-            border-radius: 8px;
-            border: 1px solid #333;
-            background: #2c2c2c;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--card-alt);
             color: var(--text);
             font-size: 1rem;
         }
+        input:focus, select:focus { outline: none; border-color: var(--primary); }
         .row { display: flex; gap: 10px; }
         .row > div { flex: 1; }
-        button {
+
+        button.primary {
             width: 100%;
             padding: 14px;
             border: none;
-            border-radius: 8px;
+            border-radius: 10px;
             background: var(--primary);
-            color: #000;
-            font-weight: bold;
+            color: #fff;
+            font-weight: 700;
             font-size: 1rem;
             cursor: pointer;
         }
-        button:active { opacity: 0.8; }
-        button.secondary { background: #333; color: var(--text); margin-top: 8px; }
-        button.danger { background: transparent; color: var(--danger); padding: 6px; width: auto; font-size: 0.85rem; }
+        button.primary:active { background: var(--primary-hover); transform: scale(0.99); }
+        button.secondary {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--card-alt);
+            color: var(--text);
+            font-weight: 600;
+            font-size: 0.92rem;
+            margin-top: 8px;
+        }
+        button.danger-icon {
+            background: transparent;
+            border: none;
+            color: var(--danger);
+            font-size: 0.82rem;
+            padding: 6px 8px;
+            width: auto;
+        }
+
+        /* Podpowiedź poprzedniego wyniku */
+        .last-perf {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            font-size: 0.85rem;
+            display: none;
+        }
+        .last-perf strong { color: var(--secondary); }
+
+        /* Pasek szybkiego wyboru z planu */
+        .chips {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 8px;
+        }
+        .chip {
+            background: var(--card-alt);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .chip.selected { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+        /* Lista logów */
+        .day-group-header {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin: 14px 0 6px 0;
+            padding-bottom: 4px;
+            border-bottom: 1px solid var(--border);
+        }
         .log-item {
-            border-bottom: 1px solid #333;
-            padding: 12px 0;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
         .log-item:last-child { border-bottom: none; }
-        .log-title { font-weight: bold; font-size: 1.05rem; color: var(--secondary); }
-        .log-details { font-size: 0.9rem; margin-top: 4px; }
-        .log-date { font-size: 0.75rem; color: var(--text-muted); }
-        .filter-bar { margin-bottom: 12px; }
+        .log-title { font-weight: 600; font-size: 0.98rem; }
+        .log-cat {
+            font-size: 0.7rem;
+            background: var(--card-alt);
+            color: var(--text-muted);
+            padding: 2px 6px;
+            border-radius: 6px;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+        .log-details { font-size: 0.9rem; color: var(--secondary); margin-top: 3px; font-weight: 600; }
+        .log-note { font-size: 0.8rem; color: var(--text-muted); font-style: italic; margin-top: 2px; }
+        .log-meta { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
+
+        /* Statystyki i wykres */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .stat-box {
+            background: var(--card-alt);
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .stat-val { font-size: 1.15rem; font-weight: 800; color: var(--primary); }
+        .stat-lbl { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+        canvas {
+            width: 100%;
+            height: 190px;
+            background: var(--card-alt);
+            border-radius: 10px;
+            display: block;
+        }
+
+        /* Dolna nawigacja */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+            z-index: 100;
+        }
+        .nav-item {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            padding: 4px 12px;
+            width: auto;
+        }
+        .nav-item.active { color: var(--primary); font-weight: 700; }
+        .nav-icon { font-size: 1.25rem; }
+
+        .tab-section { display: none; }
+        .tab-section.active { display: block; }
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        .checkbox-row input { width: auto; margin: 0; }
     </style>
 </head>
 <body>
 
-    <h1>🏋️ Dziennik Treningowy</h1>
+    <header>
+        <h1>Progres<span>Hub</span></h1>
+        <div class="badge" id="today-summary">Dziś: 0 serii</div>
+    </header>
 
-    <!-- Formularz dodawania serii -->
-    <div class="card">
-        <label for="exercise">Ćwiczenie</label>
-        <input type="text" id="exercise" list="exercise-list" placeholder="np. Wyciskanie leżąc" required>
-        <datalist id="exercise-list"></datalist>
+    <!-- Timer przerw -->
+    <div class="timer-bar">
+        <div>
+            <div style="font-size: 0.72rem; color: var(--text-muted);">Przerwa</div>
+            <div class="timer-display" id="timer-display">01:30</div>
+        </div>
+        <div class="timer-controls">
+            <button class="timer-btn" onclick="startTimer(60)">60s</button>
+            <button class="timer-btn" onclick="startTimer(90)">90s</button>
+            <button class="timer-btn" onclick="startTimer(120)">2m</button>
+            <button class="timer-btn" onclick="startTimer(180)">3m</button>
+            <button class="timer-btn stop" onclick="stopTimer()">Stop</button>
+        </div>
+    </div>
 
-        <div class="row">
-            <div>
-                <label for="weight">Ciężar (kg)</label>
-                <input type="number" id="weight" step="0.5" placeholder="80" inputmode="decimal">
+    <!-- ZAKŁADKA 1: TRENING -->
+    <div id="tab-workout" class="tab-section active">
+        <div class="card">
+            <h2>Zapisz serię</h2>
+
+            <!-- Szybki wybór z szablonów -->
+            <div id="plan-selector-wrap" style="margin-bottom: 10px;">
+                <select id="active-plan-select" onchange="renderPlanChips()" style="margin-bottom: 6px; padding: 8px; font-size: 0.88rem;">
+                    <option value="">-- Wybierz plan (opcjonalnie) --</option>
+                </select>
+                <div class="chips" id="plan-chips"></div>
             </div>
-            <div>
-                <label for="reps">Powtórzenia</label>
-                <input type="number" id="reps" placeholder="10" inputmode="numeric">
+
+            <div class="row">
+                <div style="flex: 2;">
+                    <label for="exercise">Ćwiczenie</label>
+                    <input type="text" id="exercise" list="exercise-list" placeholder="np. Wyciskanie sztangi" oninput="onExerciseChange()">
+                    <datalist id="exercise-list"></datalist>
+                </div>
+                <div style="flex: 1;">
+                    <label for="category">Partia</label>
+                    <select id="category">
+                        <option value="Klatka">Klatka</option>
+                        <option value="Plecy">Plecy</option>
+                        <option value="Nogi">Nogi</option>
+                        <option value="Barki">Barki</option>
+                        <option value="Ręce">Ręce</option>
+                        <option value="Brzuch">Brzuch</option>
+                        <option value="Inne">Inne</option>
+                    </select>
+                </div>
             </div>
+
+            <!-- Podpowiedź poprzedniego wyniku -->
+            <div class="last-perf" id="last-perf-box"></div>
+
+            <div class="row">
+                <div>
+                    <label for="weight">Ciężar (kg)</label>
+                    <input type="number" id="weight" step="0.5" placeholder="80" inputmode="decimal">
+                </div>
+                <div>
+                    <label for="reps">Powtórzenia</label>
+                    <input type="number" id="reps" placeholder="10" inputmode="numeric">
+                </div>
+            </div>
+
+            <label for="note">Notatka (opcjonalnie)</label>
+            <input type="text" id="note" placeholder="np. RIR 2, wolne opuszczanie">
+
+            <label class="checkbox-row">
+                <input type="checkbox" id="auto-timer" checked>
+                <span>Uruchom stoper przerwy (90s) po zapisaniu serii</span>
+            </label>
+
+            <button class="primary" onclick="addSet()">+ Zapisz serię</button>
         </div>
 
-        <button onclick="addSet()">+ Zapisz serię</button>
-    </div>
-
-    <!-- Historia -->
-    <div class="card">
-        <h2>Historia treningów</h2>
-        <div class="filter-bar">
-            <select id="filter-exercise" onchange="renderLogs()">
-                <option value="ALL">Wszystkie ćwiczenia</option>
-            </select>
+        <div class="card">
+            <h2>Dzisiejszy trening</h2>
+            <div id="today-logs-container"></div>
         </div>
-        <div id="logs-container"></div>
     </div>
 
-    <!-- Kopia zapasowa -->
-    <div class="card">
-        <h2>Kopia zapasowa danych</h2>
-        <p style="font-size: 0.85rem; color: var(--text-muted);">Dane są zapisane tylko na tym telefonie. Zrób kopię, aby ich nie stracić.</p>
-        <button class="secondary" onclick="exportData()">📋 Kopiuj dane do schowka (JSON)</button>
-        <button class="secondary" onclick="importData()">📥 Wklej dane ze schowka</button>
+    <!-- ZAKŁADKA 2: HISTORIA I WYKRESY -->
+    <div id="tab-history" class="tab-section">
+        <div class="card">
+            <h2>Progres i statystyki</h2>
+            <label for="stats-exercise">Wybierz ćwiczenie do analizy</label>
+            <select id="stats-exercise" onchange="renderStatsAndChart()"></select>
+
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-val" id="stat-pr">-</div>
+                    <div class="stat-lbl">Rekord (kg)</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-val" id="stat-1rm">-</div>
+                    <div class="stat-lbl">Szac. 1RM</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-val" id="stat-sets">0</div>
+                    <div class="stat-lbl">Łącznie serii</div>
+                </div>
+            </div>
+
+            <canvas id="progress-chart" width="600" height="300"></canvas>
+        </div>
+
+        <div class="card">
+            <h2>Pełna historia</h2>
+            <div class="row">
+                <div>
+                    <select id="filter-category" onchange="renderFullHistory()">
+                        <option value="ALL">Wszystkie partie</option>
+                        <option value="Klatka">Klatka</option>
+                        <option value="Plecy">Plecy</option>
+                        <option value="Nogi">Nogi</option>
+                        <option value="Barki">Barki</option>
+                        <option value="Ręce">Ręce</option>
+                        <option value="Brzuch">Brzuch</option>
+                        <option value="Inne">Inne</option>
+                    </select>
+                </div>
+                <div>
+                    <select id="filter-exercise" onchange="renderFullHistory()">
+                        <option value="ALL">Wszystkie ćwiczenia</option>
+                    </select>
+                </div>
+            </div>
+            <div id="full-logs-container"></div>
+        </div>
     </div>
+
+    <!-- ZAKŁADKA 3: PLANY I KOPIA ZAPASOWA -->
+    <div id="tab-plans" class="tab-section">
+        <div class="card">
+            <h2>Moje szablony treningowe</h2>
+            <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0;">Stwórz plan (np. FBW A, Push, Pull), aby na siłowni wybierać ćwiczenia jednym kliknięciem.</p>
+            <label for="plan-name">Nazwa planu</label>
+            <input type="text" id="plan-name" placeholder="np. Push — Klatka i Barki">
+            <label for="plan-exercises">Ćwiczenia (oddziel przecinkiem)</label>
+            <input type="text" id="plan-exercises" placeholder="np. Wyciskanie leżąc, Wyciskanie hantli skos, Wznosy bokiem">
+            <button class="primary" onclick="savePlan()">Zapisz plan</button>
+            <div id="plans-list" style="margin-top: 14px;"></div>
+        </div>
+
+        <div class="card">
+            <h2>Kopia zapasowa (Plik JSON)</h2>
+            <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0;">Wszystkie dane są zapisywane w pamięci Twojego telefonu. Pobierz plik raz na jakiś czas jako kopię bezpieczeństwa.</p>
+            <button class="secondary" onclick="downloadBackup()">⬇️ Pobierz plik z kopią zapasową</button>
+            <button class="secondary" onclick="document.getElementById('import-file').click()">⬆️ Wgraj kopię z pliku</button>
+            <input type="file" id="import-file" accept=".json" style="display: none;" onchange="uploadBackup(event)">
+        </div>
+    </div>
+
+    <!-- Dolny pasek nawigacji -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" onclick="switchTab('workout', this)">
+            <span class="nav-icon">🏋️</span>
+            <span>Trening</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('history', this)">
+            <span class="nav-icon">📈</span>
+            <span>Progres</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('plans', this)">
+            <span class="nav-icon">📋</span>
+            <span>Plany / Kopia</span>
+        </button>
+    </nav>
 
     <script>
+        // Baza danych w localStorage
         let logs = JSON.parse(localStorage.getItem('gym_logs')) || [];
+        let plans = JSON.parse(localStorage.getItem('gym_plans')) || [
+            { name: 'FBW Przykładowy', exercises: ['Przysiad ze sztangą', 'Wyciskanie leżąc', 'Wiosłowanie sztangą', 'Wyciskanie żołnierskie'] }
+        ];
 
-        function saveLogs() {
-            localStorage.setItem('gym_logs', JSON.stringify(logs));
-            updateExerciseLists();
-            renderLogs();
+        // Zmienne timera
+        let timerInterval = null;
+        let timerEndTime = null;
+        let defaultRestSeconds = 90;
+
+        function getTodayStr() {
+            return new Date().toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit', year: 'numeric' });
         }
 
-        function addSet() {
-            const exerciseInput = document.getElementById('exercise');
-            const weightInput = document.getElementById('weight');
-            const repsInput = document.getElementById('reps');
+        function saveAll() {
+            localStorage.setItem('gym_logs', JSON.stringify(logs));
+            localStorage.setItem('gym_plans', JSON.stringify(plans));
+            refreshUI();
+        }
 
-            const exercise = exerciseInput.value.trim();
-            const weight = parseFloat(weightInput.value) || 0;
-            const reps = parseInt(repsInput.value);
+        // Nawigacja między zakładkami
+        function switchTab(tabName, btn) {
+            document.querySelectorAll('.tab-section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab-' + tabName).classList.add('active');
+            btn.classList.add('active');
+
+            if (tabName === 'history') {
+                renderStatsAndChart();
+                renderFullHistory();
+            }
+        }
+
+        // Timer przerw
+        function startTimer(seconds) {
+            stopTimer();
+            defaultRestSeconds = seconds;
+            timerEndTime = Date.now() + seconds * 1000;
+            const display = document.getElementById('timer-display');
+            display.classList.add('running');
+
+            updateTimerDisplay();
+            timerInterval = setInterval(updateTimerDisplay, 250);
+        }
+
+        function updateTimerDisplay() {
+            const display = document.getElementById('timer-display');
+            const remaining = Math.max(0, Math.ceil((timerEndTime - Date.now()) / 1000));
+            const mins = String(Math.floor(remaining / 60)).padStart(2, '0');
+            const secs = String(remaining % 60).padStart(2, '0');
+            display.textContent = `${mins}:${secs}`;
+
+            if (remaining <= 0) {
+                stopTimer();
+                display.textContent = 'KONIEC!';
+                if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+                playBeep();
+            }
+        }
+
+        function stopTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = null;
+            const display = document.getElementById('timer-display');
+            display.classList.remove('running');
+            const mins = String(Math.floor(defaultRestSeconds / 60)).padStart(2, '0');
+            const secs = String(defaultRestSeconds % 60).padStart(2, '0');
+            display.textContent = `${mins}:${secs}`;
+        }
+
+        function playBeep() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, ctx.currentTime);
+                osc.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.25);
+            } catch (e) {}
+        }
+
+        // Dodawanie serii
+        function addSet() {
+            const exercise = document.getElementById('exercise').value.trim();
+            const category = document.getElementById('category').value;
+            const weight = parseFloat(document.getElementById('weight').value) || 0;
+            const reps = parseInt(document.getElementById('reps').value);
+            const note = document.getElementById('note').value.trim();
 
             if (!exercise || !reps) {
-                alert('Wpisz nazwę ćwiczenia oraz liczbę powtórzeń!');
+                alert('Wpisz nazwę ćwiczenia i liczbę powtórzeń.');
                 return;
             }
 
-            const newEntry = {
+            const now = new Date();
+            const entry = {
                 id: Date.now(),
-                date: new Date().toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
-                exercise: exercise,
-                weight: weight,
-                reps: reps
+                day: getTodayStr(),
+                time: now.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }),
+                date: now.toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+                exercise,
+                category,
+                weight,
+                reps,
+                note
             };
 
-            logs.unshift(newEntry); // Dodaj na początek listy
-            repsInput.value = ''; // Wyczyść tylko powtórzenia, ciężar i ćwiczenie często zostają takie same w kolejnej serii
-            saveLogs();
+            logs.unshift(entry);
+            document.getElementById('reps').value = '';
+            document.getElementById('note').value = '';
+            saveAll();
+            onExerciseChange();
+
+            if (document.getElementById('auto-timer').checked) {
+                startTimer(defaultRestSeconds);
+            }
         }
 
         function deleteLog(id) {
-            if (confirm('Usunąć ten wpis?')) {
-                logs = logs.filter(log => log.id !== id);
-                saveLogs();
+            if (confirm('Usunąć tę serię?')) {
+                logs = logs.filter(l => l.id !== id);
+                saveAll();
             }
         }
 
-        function updateExerciseLists() {
-            const uniqueExercises = [...new Set(logs.map(log => log.exercise))].sort();
-            
-            // Podpowiedzi w inpucie
-            const datalist = document.getElementById('exercise-list');
-            datalist.innerHTML = uniqueExercises.map(ex => `<option value="${ex}">`).join('');
-
-            // Filtr historii
-            const filterSelect = document.getElementById('filter-exercise');
-            const currentFilter = filterSelect.value;
-            filterSelect.innerHTML = '<option value="ALL">Wszystkie ćwiczenia</option>' + 
-                uniqueExercises.map(ex => `<option value="${ex}">${ex}</option>`).join('');
-            filterSelect.value = uniqueExercises.includes(currentFilter) ? currentFilter : 'ALL';
-        }
-
-        function renderLogs() {
-            const container = document.getElementById('logs-container');
-            const filter = document.getElementById('filter-exercise').value;
-
-            const filteredLogs = filter === 'ALL' ? logs : logs.filter(l => l.exercise === filter);
-
-            if (filteredLogs.length === 0) {
-                container.innerHTML = '<p style="color: var(--text-muted); text-align: center;">Brak zapisanych serii.</p>';
+        // Podpowiedź ostatniego wyniku dla wybranego ćwiczenia
+        function onExerciseChange() {
+            const val = document.getElementById('exercise').value.trim().toLowerCase();
+            const box = document.getElementById('last-perf-box');
+            if (!val) {
+                box.style.display = 'none';
                 return;
             }
 
-            container.innerHTML = filteredLogs.map(log => `
+            const match = logs.find(l => l.exercise.toLowerCase() === val);
+            if (match) {
+                const est1RM = Math.round(match.weight * (1 + match.reps / 30));
+                if (match.category) document.getElementById('category').value = match.category;
+                box.innerHTML = `Ostatnio (${match.day || match.date}): <strong>${match.weight} kg × ${match.reps}</strong> (szac. 1RM: ${est1RM} kg)`;
+                box.style.display = 'block';
+            } else {
+                box.style.display = 'none';
+            }
+        }
+
+        // Plany treningowe
+        function savePlan() {
+            const name = document.getElementById('plan-name').value.trim();
+            const rawEx = document.getElementById('plan-exercises').value.trim();
+            if (!name || !rawEx) {
+                alert('Podaj nazwę planu oraz ćwiczenia oddzielone przecinkiem.');
+                return;
+            }
+            const exercises = rawEx.split(',').map(s => s.trim()).filter(Boolean);
+            plans.push({ name, exercises });
+            document.getElementById('plan-name').value = '';
+            document.getElementById('plan-exercises').value = '';
+            saveAll();
+        }
+
+        function deletePlan(idx) {
+            if (confirm('Usunąć ten plan?')) {
+                plans.splice(idx, 1);
+                saveAll();
+            }
+        }
+
+        function renderPlansUI() {
+            const select = document.getElementById('active-plan-select');
+            const currentVal = select.value;
+            select.innerHTML = '<option value="">-- Szybki wybór z planu --</option>' +
+                plans.map((p, idx) => `<option value="${idx}">${p.name}</option>`).join('');
+            select.value = currentVal;
+            renderPlanChips();
+
+            const list = document.getElementById('plans-list');
+            list.innerHTML = plans.map((p, idx) => `
                 <div class="log-item">
                     <div>
-                        <div class="log-title">${log.exercise}</div>
-                        <div class="log-details"><strong>${log.weight} kg</strong> × ${log.reps} powt.</div>
-                        <div class="log-date">${log.date}</div>
+                        <div class="log-title">${p.name}</div>
+                        <div class="log-meta">${p.exercises.join(' • ')}</div>
                     </div>
-                    <button class="danger" onclick="deleteLog(${log.id})">Usuń</button>
+                    <button class="danger-icon" onclick="deletePlan(${idx})">Usuń</button>
                 </div>
             `).join('');
         }
 
-        function exportData() {
-            const dataStr = JSON.stringify(logs);
-            navigator.clipboard.writeText(dataStr).then(() => {
-                alert('Skopiowano bazę treningów do schowka! Zapisz ją np. w notatniku.');
+        function renderPlanChips() {
+            const idx = document.getElementById('active-plan-select').value;
+            const container = document.getElementById('plan-chips');
+            if (idx === '' || !plans[idx]) {
+                container.innerHTML = '';
+                return;
+            }
+            container.innerHTML = plans[idx].exercises.map(ex =>
+                `<div class="chip" onclick="selectExerciseChip('${ex.replace(/'/g, "\\'")}')">${ex}</div>`
+            ).join('');
+        }
+
+        function selectExerciseChip(exName) {
+            document.getElementById('exercise').value = exName;
+            onExerciseChange();
+        }
+
+        // Odświeżanie list i widoków
+        function refreshUI() {
+            const today = getTodayStr();
+            const todayLogs = logs.filter(l => (l.day || (l.date && l.date.startsWith(today))));
+            document.getElementById('today-summary').textContent = `Dziś: ${todayLogs.length} serii`;
+
+            // Lista dzisiejsza
+            const todayContainer = document.getElementById('today-logs-container');
+            if (todayLogs.length === 0) {
+                todayContainer.innerHTML = '<p style="color: var(--text-muted); font-size: 0.88rem;">Brak serii zapisanych dzisiaj. Czas na pierwszą!</p>';
+            } else {
+                todayContainer.innerHTML = todayLogs.map(renderLogRow).join('');
+            }
+
+            // Unikalne ćwiczenia
+            const uniqueEx = [...new Set(logs.map(l => l.exercise))].sort();
+            document.getElementById('exercise-list').innerHTML = uniqueEx.map(ex => `<option value="${ex}">`).join('');
+
+            const filterEx = document.getElementById('filter-exercise');
+            const prevFilter = filterEx.value;
+            filterEx.innerHTML = '<option value="ALL">Wszystkie ćwiczenia</option>' + uniqueEx.map(ex => `<option value="${ex}">${ex}</option>`).join('');
+            if (uniqueEx.includes(prevFilter)) filterEx.value = prevFilter;
+
+            const statsEx = document.getElementById('stats-exercise');
+            const prevStats = statsEx.value;
+            statsEx.innerHTML = uniqueEx.length
+                ? uniqueEx.map(ex => `<option value="${ex}">${ex}</option>`).join('')
+                : '<option value="">Brak danych</option>';
+            if (uniqueEx.includes(prevStats)) statsEx.value = prevStats;
+
+            renderPlansUI();
+            renderFullHistory();
+            renderStatsAndChart();
+        }
+
+        function renderLogRow(log) {
+            return `
+                <div class="log-item">
+                    <div>
+                        <div class="log-title">${log.exercise} ${log.category ? `<span class="log-cat">${log.category}</span>` : ''}</div>
+                        <div class="log-details">${log.weight} kg × ${log.reps} powt.</div>
+                        ${log.note ? `<div class="log-note">„${log.note}”</div>` : ''}
+                        <div class="log-meta">${log.time || log.date}</div>
+                    </div>
+                    <button class="danger-icon" onclick="deleteLog(${log.id})">Usuń</button>
+                </div>
+            `;
+        }
+
+        function renderFullHistory() {
+            const catFilter = document.getElementById('filter-category').value;
+            const exFilter = document.getElementById('filter-exercise').value;
+            const container = document.getElementById('full-logs-container');
+
+            let filtered = logs;
+            if (catFilter !== 'ALL') filtered = filtered.filter(l => l.category === catFilter);
+            if (exFilter !== 'ALL') filtered = filtered.filter(l => l.exercise === exFilter);
+
+            if (filtered.length === 0) {
+                container.innerHTML = '<p style="color: var(--text-muted); text-align: center;">Brak wpisów dla wybranych filtrów.</p>';
+                return;
+            }
+
+            // Grupowanie po dniu
+            const groups = {};
+            filtered.forEach(l => {
+                const dayKey = l.day || (l.date ? l.date.split(',')[0] : 'Inne');
+                if (!groups[dayKey]) groups[dayKey] = [];
+                groups[dayKey].push(l);
+            });
+
+            container.innerHTML = Object.keys(groups).map(day => `
+                <div class="day-group-header">${day}</div>
+                ${groups[day].map(renderLogRow).join('')}
+            `).join('');
+        }
+
+        // Statystyki i wykres na Canvas
+        function renderStatsAndChart() {
+            const ex = document.getElementById('stats-exercise').value;
+            const exLogs = logs.filter(l => l.exercise === ex).slice().reverse(); // chronologicznie
+
+            const prEl = document.getElementById('stat-pr');
+            const rmEl = document.getElementById('stat-1rm');
+            const setsEl = document.getElementById('stat-sets');
+            const canvas = document.getElementById('progress-chart');
+            const ctx = canvas.getContext('2d');
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (exLogs.length === 0) {
+                prEl.textContent = '-';
+                rmEl.textContent = '-';
+                setsEl.textContent = '0';
+                ctx.fillStyle = '#9ca3af';
+                ctx.font = '20px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Zapisz serie, aby zobaczyć wykres progresu', canvas.width / 2, canvas.height / 2);
+                return;
+            }
+
+            const maxWeight = Math.max(...exLogs.map(l => l.weight));
+            const max1RM = Math.max(...exLogs.map(l => Math.round(l.weight * (1 + l.reps / 30))));
+
+            prEl.textContent = `${maxWeight} kg`;
+            rmEl.textContent = `${max1RM} kg`;
+            setsEl.textContent = exLogs.length;
+
+            // Rysowanie wykresu maksymalnego ciężaru w każdym dniu treningowym
+            const byDay = {};
+            exLogs.forEach(l => {
+                const d = l.day || (l.date ? l.date.split(',')[0] : '');
+                if (!byDay[d] || l.weight > byDay[d]) byDay[d] = l.weight;
+            });
+
+            const labels = Object.keys(byDay);
+            const values = Object.values(byDay);
+
+            const pad = 45;
+            const w = canvas.width - pad * 2;
+            const h = canvas.height - pad * 2;
+            const minV = Math.min(...values) * 0.9;
+            const maxV = Math.max(...values) * 1.05 || 10;
+            const range = (maxV - minV) || 1;
+
+            // Linie pomocnicze
+            ctx.strokeStyle = '#2d323e';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(pad, pad);
+            ctx.lineTo(pad, pad + h);
+            ctx.lineTo(pad + w, pad + h);
+            ctx.stroke();
+
+            // Linia progresu
+            ctx.strokeStyle = '#8b5cf6';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+
+            const points = values.map((v, i) => {
+                const x = labels.length === 1 ? pad + w / 2 : pad + (i / (labels.length - 1)) * w;
+                const y = pad + h - ((v - minV) / range) * h;
+                return { x, y, v, label: labels[i] };
+            });
+
+            points.forEach((p, i) => {
+                if (i === 0) ctx.moveTo(p.x, p.y);
+                else ctx.lineTo(p.x, p.y);
+            });
+            ctx.stroke();
+
+            // Punkty i wartości
+            points.forEach(p => {
+                ctx.fillStyle = '#10b981';
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#f3f4f6';
+                ctx.font = 'bold 18px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(`${p.v}kg`, p.x, p.y - 12);
+
+                ctx.fillStyle = '#9ca3af';
+                ctx.font = '14px sans-serif';
+                ctx.fillText(p.label.slice(0, 5), p.x, pad + h + 22);
             });
         }
 
-        function importData() {
-            const dataStr = prompt('Wklej skopiowany wcześniej kod JSON:');
-            if (dataStr) {
-                try {
-                    const parsed = JSON.parse(dataStr);
-                    if (Array.isArray(parsed)) {
-                        logs = parsed;
-                        saveLogs();
-                        alert('Dane zaimportowane pomyślnie!');
-                    }
-                } catch (e) {
-                    alert('Błędny format danych!');
-                }
-            }
+        // Eksport i import do pliku
+        function downloadBackup() {
+            const payload = { logs, plans, exportedAt: new Date().toISOString() };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `progres-hub-kopia-${getTodayStr().replace(/\./g, '-')}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
         }
 
-        // Start aplikacji
-        updateExerciseLists();
-        renderLogs();
+        function uploadBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (Array.isArray(data)) {
+                        logs = data; // kompatybilność ze starszą wersją
+                    } else if (data.logs) {
+                        logs = data.logs;
+                        if (data.plans) plans = data.plans;
+                    }
+                    saveAll();
+                    alert('Kopia zapasowa wczytana pomyślnie!');
+                } catch (err) {
+                    alert('Nie udało się odczytać pliku kopii zapasowej.');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // Start
+        refreshUI();
     </script>
 </body>
 </html>
