@@ -6,7 +6,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#090a0d">
-    <title>ProgressHub v3.4.1 — Dziennik Treningowy</title>
+    <title>ProgressHub v3.4.2 — Dziennik Treningowy</title>
     <style>
         :root, [data-theme="violet"] {
             --primary: #8b5cf6;
@@ -87,6 +87,7 @@
 
         .num { font-variant-numeric: tabular-nums; }
 
+        /* Nagłówek */
         header {
             display: flex;
             justify-content: space-between;
@@ -132,6 +133,7 @@
         }
         .pill strong { color: var(--text); }
 
+        /* Pasek timera przerw */
         .timer-bar {
             background: linear-gradient(180deg, var(--card-alt), var(--card));
             backdrop-filter: blur(10px);
@@ -169,6 +171,7 @@
         .timer-btn:active { transform: scale(0.96); }
         .timer-btn.stop { background: rgba(239, 68, 68, 0.14); color: var(--danger); border-color: rgba(239, 68, 68, 0.3); }
 
+        /* Karty */
         .card {
             background: var(--card);
             backdrop-filter: blur(10px);
@@ -202,6 +205,7 @@
         .row { display: flex; gap: 10px; }
         .row > div { flex: 1; }
 
+        /* Podpowiedzi ćwiczeń dla wybranej partii */
         .muscle-suggestions-wrap {
             margin-top: -2px;
             margin-bottom: 12px;
@@ -235,6 +239,7 @@
             background: var(--primary-soft);
         }
 
+        /* Szybkie przyciski +/- */
         .stepper-grid {
             display: grid;
             grid-template-columns: repeat(5, 1fr);
@@ -263,6 +268,7 @@
             margin-bottom: 12px;
         }
 
+        /* Główne przyciski */
         button.primary {
             width: 100%;
             padding: 15px;
@@ -298,6 +304,7 @@
             cursor: pointer;
         }
 
+        /* Podpowiedź progresji */
         .perf-box {
             background: var(--primary-soft);
             border: 1px solid var(--primary);
@@ -309,6 +316,7 @@
         }
         .perf-box .target { color: var(--secondary); font-weight: 700; margin-top: 3px; }
 
+        /* Chipy ćwiczeń z planu */
         .chips {
             display: flex;
             gap: 7px;
@@ -330,6 +338,7 @@
         .chip.done { border-color: var(--secondary); color: var(--secondary); }
         .chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
 
+        /* Wpisy historii */
         .day-group-header {
             font-size: 0.78rem;
             font-weight: 800;
@@ -374,11 +383,11 @@
         .log-note { font-size: 0.79rem; color: var(--text-muted); font-style: italic; margin-top: 2px; }
         .log-meta { font-size: 0.73rem; color: var(--text-muted); margin-top: 2px; }
 
-        /* Mapa mięśni — wyłącznie w pionie (Przód pod spodem Tył) */
+        /* Mapa mięśni — anatomiczna, wyłącznie w pionie (Przód pod spodem Tył) */
         .body-map-stage {
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 14px;
             background: var(--card-alt);
             border: 1px solid var(--border);
             border-radius: 14px;
@@ -387,52 +396,63 @@
         }
         .body-view-box {
             text-align: center;
-            background: rgba(9, 10, 13, 0.32);
+            background: rgba(9, 10, 13, 0.36);
             border: 1px solid rgba(255, 255, 255, 0.06);
             border-radius: 12px;
-            padding: 10px 8px;
+            padding: 12px 8px;
         }
         .body-view-label {
-            font-size: 0.72rem;
+            font-size: 0.74rem;
             font-weight: 700;
             color: var(--text-muted);
             text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 4px;
+            letter-spacing: 0.6px;
+            margin-bottom: 6px;
         }
         .body-svg {
             width: 100%;
-            max-width: 175px;
+            max-width: 195px;
             height: auto;
             display: block;
             margin: 0 auto;
         }
         .body-outline {
-            fill: rgba(255, 255, 255, 0.04);
-            stroke: rgba(255, 255, 255, 0.22);
-            stroke-width: 1.6;
+            fill: rgba(255, 255, 255, 0.035);
+            stroke: rgba(255, 255, 255, 0.24);
+            stroke-width: 1.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .anatomy-detail {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.14);
+            stroke-width: 1;
+            stroke-linecap: round;
+            pointer-events: none;
         }
         .muscle-zone {
             fill: rgba(156, 163, 175, 0.14);
-            stroke: rgba(255, 255, 255, 0.25);
-            stroke-width: 1.4;
+            stroke: rgba(255, 255, 255, 0.28);
+            stroke-width: 1.35;
+            stroke-linecap: round;
+            stroke-linejoin: round;
             cursor: pointer;
-            transition: fill 0.2s ease, opacity 0.2s ease;
+            transition: fill 0.2s ease, opacity 0.2s ease, stroke 0.2s ease;
         }
         .muscle-zone.lvl-0 {
             fill: rgba(107, 114, 128, 0.12);
-            stroke: rgba(156, 163, 175, 0.35);
+            stroke: rgba(156, 163, 175, 0.38);
             stroke-dasharray: 2.5 2;
         }
         .muscle-zone.lvl-1 {
             fill: var(--primary-soft);
             stroke: var(--primary);
-            opacity: 0.75;
+            opacity: 0.8;
         }
         .muscle-zone.lvl-2 {
             fill: var(--primary);
             stroke: #fff;
-            fill-opacity: 0.55;
+            fill-opacity: 0.56;
         }
         .muscle-zone.lvl-3 {
             fill: var(--primary);
@@ -441,7 +461,7 @@
         }
         .muscle-zone.selected {
             stroke: var(--gold);
-            stroke-width: 2.4;
+            stroke-width: 2.3;
         }
 
         .muscle-legend {
@@ -493,6 +513,7 @@
             display: none;
         }
 
+        /* Statystyki i wykresy */
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -518,6 +539,7 @@
             display: block;
         }
 
+        /* Mapa regularności (Heatmap 84 dni) */
         .heatmap-grid {
             display: grid;
             grid-template-columns: repeat(14, 1fr);
@@ -534,6 +556,7 @@
         .heat-cell.lvl-2 { background: var(--primary); border-color: var(--primary); }
         .heat-cell.today { outline: 2px solid var(--secondary); outline-offset: 1px; }
 
+        /* Przypomnienie o pomiarze */
         .reminder-banner {
             background: rgba(245, 158, 11, 0.14);
             border: 1px solid rgba(245, 158, 11, 0.35);
@@ -545,6 +568,7 @@
             display: none;
         }
 
+        /* Wybór motywu i tła graficznego */
         .theme-dots {
             display: flex;
             flex-wrap: wrap;
@@ -585,6 +609,7 @@
             color: #fff;
         }
 
+        /* Dolna nawigacja */
         .bottom-nav {
             position: fixed;
             bottom: 0;
@@ -642,6 +667,7 @@
         </div>
     </header>
 
+    <!-- Timer przerw -->
     <div class="timer-bar">
         <div>
             <div class="timer-label">Stoper przerwy</div>
@@ -689,6 +715,7 @@
                 </div>
             </div>
 
+            <!-- Opcjonalne podpowiedzi ćwiczeń dla wybranej partii -->
             <div class="muscle-suggestions-wrap" id="muscle-suggestions-wrap">
                 <div class="muscle-suggestions-label">Podpowiedzi dla partii (opcjonalnie — kliknij lub wpisz własne):</div>
                 <div class="suggestion-chips" id="muscle-suggestions"></div>
@@ -820,50 +847,74 @@
             </div>
 
             <div class="body-map-stage">
+                <!-- WIDOK Z PRZODU -->
                 <div class="body-view-box">
                     <div class="body-view-label">Przód</div>
-                    <svg class="body-svg" viewBox="0 0 140 260" aria-label="Widok mięśni z przodu">
-                        <circle cx="70" cy="24" r="15" class="body-outline" />
-                        <rect x="64" y="38" width="12" height="10" rx="4" class="body-outline" />
-                        <path d="M40 52 L100 52 L92 132 L48 132 Z" class="body-outline" />
-                        <path d="M48 132 L68 132 L66 245 L46 245 Z" class="body-outline" />
-                        <path d="M72 132 L92 132 L94 245 L74 245 Z" class="body-outline" />
+                    <svg class="body-svg" viewBox="0 0 160 300" aria-label="Anatomiczny widok mięśni z przodu">
+                        <!-- Głowa i szyja -->
+                        <path d="M80 12 C90 12 96 19 96 29 C96 36 92 41 88 45 L88 53 C94 55 103 57 114 60 L112 68 C104 66 98 65 94 65 L66 65 C62 65 56 66 48 68 L46 60 C57 57 66 55 72 53 L72 45 C68 41 64 36 64 29 C64 19 70 12 80 12 Z" class="body-outline" />
 
-                        <ellipse id="m-front-barki-l" cx="38" cy="60" rx="9" ry="12" class="muscle-zone" onclick="inspectMuscle('Barki')" />
-                        <ellipse id="m-front-barki-r" cx="102" cy="60" rx="9" ry="12" class="muscle-zone" onclick="inspectMuscle('Barki')" />
+                        <!-- Tułów i nogi (obrys anatomiczny) -->
+                        <path d="M48 68 C62 65 98 65 112 68 C115 84 112 108 106 130 C103 140 105 148 107 156 C111 176 111 200 108 222 C106 238 106 258 105 282 L88 282 C87 256 86 232 85 206 C84 182 82 166 80 162 C78 166 76 182 75 206 C74 232 73 256 72 282 L55 282 C54 258 54 238 52 222 C49 200 49 176 53 156 C55 148 57 140 54 130 C48 108 45 84 48 68 Z" class="body-outline" />
 
-                        <path id="m-front-klatka-l" d="M45 55 L68 55 L68 84 L44 80 Z" class="muscle-zone" onclick="inspectMuscle('Klatka')" />
-                        <path id="m-front-klatka-r" d="M72 55 L95 55 L96 80 L72 84 Z" class="muscle-zone" onclick="inspectMuscle('Klatka')" />
+                        <!-- Ręce (obrys anatomiczny) -->
+                        <path d="M46 68 C36 71 29 82 26 98 C23 114 20 130 16 144 C14 151 15 157 18 159 C21 160 25 156 27 147 C31 132 34 116 38 102 C40 93 44 85 48 80 Z" class="body-outline" />
+                        <path d="M114 68 C124 71 131 82 134 98 C137 114 140 130 144 144 C146 151 145 157 142 159 C139 160 135 156 133 147 C129 132 126 116 122 102 C120 93 116 85 112 80 Z" class="body-outline" />
 
-                        <rect id="m-front-brzuch" x="55" y="87" width="30" height="41" rx="6" class="muscle-zone" onclick="inspectMuscle('Brzuch')" />
+                        <!-- Barki (mięśnie naramienne — przód) -->
+                        <path id="m-front-barki-l" d="M48 68 C38 71 32 80 31 92 C35 94 41 92 46 88 C49 82 50 75 48 68 Z" class="muscle-zone" onclick="inspectMuscle('Barki')" />
+                        <path id="m-front-barki-r" d="M112 68 C122 71 128 80 129 92 C125 94 119 92 114 88 C111 82 110 75 112 68 Z" class="muscle-zone" onclick="inspectMuscle('Barki')" />
 
-                        <path id="m-front-rece-l" d="M29 72 L39 72 L34 128 L23 126 Z" class="muscle-zone" onclick="inspectMuscle('Ręce')" />
-                        <path id="m-front-rece-r" d="M101 72 L111 72 L117 126 L106 128 Z" class="muscle-zone" onclick="inspectMuscle('Ręce')" />
+                        <!-- Klatka piersiowa -->
+                        <path id="m-front-klatka-l" d="M51 71 C61 69 71 71 78 75 C78 86 73 95 64 96 C55 96 49 89 49 80 C49 76 50 73 51 71 Z" class="muscle-zone" onclick="inspectMuscle('Klatka')" />
+                        <path id="m-front-klatka-r" d="M109 71 C99 69 89 71 82 75 C82 86 87 95 96 96 C105 96 111 89 111 80 C111 76 110 73 109 71 Z" class="muscle-zone" onclick="inspectMuscle('Klatka')" />
 
-                        <path id="m-front-nogi-l" d="M49 136 L67 136 L65 202 L48 202 Z" class="muscle-zone" onclick="inspectMuscle('Nogi')" />
-                        <path id="m-front-nogi-r" d="M73 136 L91 136 L92 202 L75 202 Z" class="muscle-zone" onclick="inspectMuscle('Nogi')" />
+                        <!-- Brzuch (mięśnie proste i linia środkowa) -->
+                        <path id="m-front-brzuch" d="M66 99 C75 99 85 99 94 99 C93 114 91 128 89 140 C83 142 77 142 71 140 C69 128 67 114 66 99 Z" class="muscle-zone" onclick="inspectMuscle('Brzuch')" />
+                        <line x1="80" y1="101" x2="80" y2="139" class="anatomy-detail" />
+                        <line x1="69" y1="112" x2="91" y2="112" class="anatomy-detail" />
+                        <line x1="70" y1="125" x2="90" y2="125" class="anatomy-detail" />
+
+                        <!-- Ręce (przód: ramię + przedramię) -->
+                        <path id="m-front-rece-l" d="M31 94 C27 108 23 126 18 145 C17 150 21 153 24 150 C29 132 33 114 37 98 Z" class="muscle-zone" onclick="inspectMuscle('Ręce')" />
+                        <path id="m-front-rece-r" d="M129 94 C133 108 137 126 142 145 C143 150 139 153 136 150 C131 132 127 114 123 98 Z" class="muscle-zone" onclick="inspectMuscle('Ręce')" />
+
+                        <!-- Nogi (przód: uda + łydki) -->
+                        <path id="m-front-nogi-l" d="M55 154 C62 152 70 153 74 158 C73 184 71 210 69 234 L56 234 C53 208 53 180 55 154 Z M57 240 L68 240 L67 278 L58 278 Z" class="muscle-zone" onclick="inspectMuscle('Nogi')" />
+                        <path id="m-front-nogi-r" d="M105 154 C98 152 90 153 86 158 C87 184 89 210 91 234 L104 234 C107 208 107 180 105 154 Z M103 240 L92 240 L93 278 L102 278 Z" class="muscle-zone" onclick="inspectMuscle('Nogi')" />
                     </svg>
                 </div>
 
+                <!-- WIDOK Z TYŁU -->
                 <div class="body-view-box">
                     <div class="body-view-label">Tył</div>
-                    <svg class="body-svg" viewBox="0 0 140 260" aria-label="Widok mięśni z tyłu">
-                        <circle cx="70" cy="24" r="15" class="body-outline" />
-                        <rect x="64" y="38" width="12" height="10" rx="4" class="body-outline" />
-                        <path d="M40 52 L100 52 L92 132 L48 132 Z" class="body-outline" />
-                        <path d="M48 132 L68 132 L66 245 L46 245 Z" class="body-outline" />
-                        <path d="M72 132 L92 132 L94 245 L74 245 Z" class="body-outline" />
+                    <svg class="body-svg" viewBox="0 0 160 300" aria-label="Anatomiczny widok mięśni z tyłu">
+                        <!-- Głowa i szyja -->
+                        <path d="M80 12 C90 12 96 19 96 29 C96 36 92 41 88 45 L88 53 C94 55 103 57 114 60 L112 68 C104 66 98 65 94 65 L66 65 C62 65 56 66 48 68 L46 60 C57 57 66 55 72 53 L72 45 C68 41 64 36 64 29 C64 19 70 12 80 12 Z" class="body-outline" />
 
-                        <ellipse id="m-back-barki-l" cx="38" cy="60" rx="9" ry="12" class="muscle-zone" onclick="inspectMuscle('Barki')" />
-                        <ellipse id="m-back-barki-r" cx="102" cy="60" rx="9" ry="12" class="muscle-zone" onclick="inspectMuscle('Barki')" />
+                        <!-- Tułów i nogi (obrys anatomiczny) -->
+                        <path d="M48 68 C62 65 98 65 112 68 C115 84 112 108 106 130 C103 140 105 148 107 156 C111 176 111 200 108 222 C106 238 106 258 105 282 L88 282 C87 256 86 232 85 206 C84 182 82 166 80 162 C78 166 76 182 75 206 C74 232 73 256 72 282 L55 282 C54 258 54 238 52 222 C49 200 49 176 53 156 C55 148 57 140 54 130 C48 108 45 84 48 68 Z" class="body-outline" />
 
-                        <path id="m-back-plecy" d="M44 54 L96 54 L90 116 L50 116 Z" class="muscle-zone" onclick="inspectMuscle('Plecy')" />
+                        <!-- Ręce (obrys anatomiczny) -->
+                        <path d="M46 68 C36 71 29 82 26 98 C23 114 20 130 16 144 C14 151 15 157 18 159 C21 160 25 156 27 147 C31 132 34 116 38 102 C40 93 44 85 48 80 Z" class="body-outline" />
+                        <path d="M114 68 C124 71 131 82 134 98 C137 114 140 130 144 144 C146 151 145 157 142 159 C139 160 135 156 133 147 C129 132 126 116 122 102 C120 93 116 85 112 80 Z" class="body-outline" />
 
-                        <path id="m-back-rece-l" d="M29 72 L39 72 L34 128 L23 126 Z" class="muscle-zone" onclick="inspectMuscle('Ręce')" />
-                        <path id="m-back-rece-r" d="M101 72 L111 72 L117 126 L106 128 Z" class="muscle-zone" onclick="inspectMuscle('Ręce')" />
+                        <!-- Barki (tył naramiennych) -->
+                        <path id="m-back-barki-l" d="M48 68 C38 71 32 80 31 92 C35 94 41 92 46 88 C49 82 50 75 48 68 Z" class="muscle-zone" onclick="inspectMuscle('Barki')" />
+                        <path id="m-back-barki-r" d="M112 68 C122 71 128 80 129 92 C125 94 119 92 114 88 C111 82 110 75 112 68 Z" class="muscle-zone" onclick="inspectMuscle('Barki')" />
 
-                        <path id="m-back-nogi-l" d="M49 136 L67 136 L65 238 L47 238 Z" class="muscle-zone" onclick="inspectMuscle('Nogi')" />
-                        <path id="m-back-nogi-r" d="M73 136 L91 136 L93 238 L75 238 Z" class="muscle-zone" onclick="inspectMuscle('Nogi')" />
+                        <!-- Plecy (czworoboczny, najszersze grzbietu, prostowniki) -->
+                        <path id="m-back-plecy" d="M51 70 C65 67 95 67 109 70 C107 92 102 114 95 130 C85 133 75 133 65 130 C58 114 53 92 51 70 Z" class="muscle-zone" onclick="inspectMuscle('Plecy')" />
+                        <line x1="80" y1="70" x2="80" y2="130" class="anatomy-detail" />
+                        <path d="M66 72 L80 92 L94 72" class="anatomy-detail" />
+
+                        <!-- Ręce (tył: triceps + przedramię) -->
+                        <path id="m-back-rece-l" d="M31 94 C27 108 23 126 18 145 C17 150 21 153 24 150 C29 132 33 114 37 98 Z" class="muscle-zone" onclick="inspectMuscle('Ręce')" />
+                        <path id="m-back-rece-r" d="M129 94 C133 108 137 126 142 145 C143 150 139 153 136 150 C131 132 127 114 123 98 Z" class="muscle-zone" onclick="inspectMuscle('Ręce')" />
+
+                        <!-- Nogi (tył: pośladki, dwugłowe ud, łydki) -->
+                        <path id="m-back-nogi-l" d="M55 142 C62 140 70 142 74 148 C73 176 71 204 69 228 L55 228 C52 200 52 170 55 142 Z M56 234 C61 233 66 234 68 238 C68 252 67 266 66 278 L58 278 C56 264 55 248 56 234 Z" class="muscle-zone" onclick="inspectMuscle('Nogi')" />
+                        <path id="m-back-nogi-r" d="M105 142 C98 140 90 142 86 148 C87 176 89 204 91 228 L105 228 C108 200 108 170 105 142 Z M104 234 C99 233 94 234 92 238 C92 252 93 266 94 278 L102 278 C104 264 105 248 104 234 Z" class="muscle-zone" onclick="inspectMuscle('Nogi')" />
                     </svg>
                 </div>
             </div>
@@ -989,6 +1040,7 @@
         </div>
     </div>
 
+    <!-- Dolna nawigacja -->
     <nav class="bottom-nav">
         <button class="nav-item active" onclick="switchTab('workout', this)">
             <span class="nav-icon">🏋️</span>
@@ -1009,6 +1061,7 @@
     </nav>
 
     <script>
+        // --- DANE I STAN ---
         let logs = JSON.parse(localStorage.getItem('gym_logs')) || [];
         let plans = JSON.parse(localStorage.getItem('gym_plans')) || [
             { name: 'FBW Start', day: '1', exercises: ['Przysiad ze sztangą', 'Wyciskanie leżąc', 'Wiosłowanie sztangą', 'Wyciskanie żołnierskie'] }
@@ -1036,6 +1089,7 @@
         let timerEndTime = null;
         let defaultRestSeconds = 90;
 
+        // --- MOTYW I TŁO GRAFICZNE ---
         function setTheme(themeName) {
             savedTheme = themeName;
             document.documentElement.setAttribute('data-theme', themeName);
@@ -1128,6 +1182,7 @@
             }
         }
 
+        // --- DATY I CZAS SESJI ---
         function getDateKey(dateObj = new Date()) {
             const y = dateObj.getFullYear();
             const m = String(dateObj.getMonth() + 1).padStart(2, '0');
@@ -1166,6 +1221,7 @@
             refreshUI();
         }
 
+        // --- NAWIGACJA ---
         function switchTab(tabName, btn) {
             document.querySelectorAll('.tab-section').forEach(el => el.classList.remove('active'));
             document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
@@ -1180,6 +1236,7 @@
             }
         }
 
+        // --- STEPPERY CIĘŻARU I POWTÓRZEŃ ---
         function adjustVal(fieldId, delta) {
             const input = document.getElementById(fieldId);
             const current = parseFloat(input.value) || 0;
@@ -1187,6 +1244,7 @@
             input.value = next;
         }
 
+        // --- TIMER PRZERW ---
         function startTimer(seconds) {
             stopTimer();
             defaultRestSeconds = seconds;
@@ -1233,6 +1291,7 @@
             } catch (e) {}
         }
 
+        // --- PODPOWIEDZI ĆWICZEŃ DLA WYBRANEJ PARTII ---
         function renderMuscleSuggestions() {
             const cat = document.getElementById('category').value;
             const wrap = document.getElementById('muscle-suggestions-wrap');
@@ -1268,6 +1327,7 @@
             renderPlanChips();
         }
 
+        // --- DODAWANIE SERII I WYKRYWANIE PR ---
         function addSet() {
             const exercise = document.getElementById('exercise').value.trim();
             const category = document.getElementById('category').value;
@@ -1322,6 +1382,7 @@
             }
         }
 
+        // --- INTELIGENTNA PODPOWIEDŹ PROGRESJI ---
         function onExerciseChange() {
             const val = document.getElementById('exercise').value.trim().toLowerCase();
             const box = document.getElementById('last-perf-box');
@@ -1352,6 +1413,7 @@
             }
         }
 
+        // --- PLANY I HARMONOGRAM TYGODNIA ---
         function savePlan() {
             const name = document.getElementById('plan-name').value.trim();
             const day = document.getElementById('plan-day').value;
@@ -1446,6 +1508,7 @@
             renderPlanChips();
         }
 
+        // --- MAPA MIĘŚNI (CZĘSTOTLIWOŚĆ I POMIJANE PARTIE) ---
         function getMuscleLevel(setsCount) {
             if (setsCount <= 0) return 'lvl-0';
             if (setsCount < 5) return 'lvl-1';
@@ -1529,6 +1592,7 @@
             }).join('');
         }
 
+        // --- GŁÓWNE ODŚWIEŻANIE WIDOKU ---
         function refreshUI(isInitial = false) {
             const todayPL = getTodayPL();
             const todayIso = getDateKey();
@@ -1619,6 +1683,7 @@
             }).join('');
         }
 
+        // --- WYKRESY I STATYSTYKI ---
         function getPrimaryColor() {
             return getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#8b5cf6';
         }
@@ -1715,6 +1780,7 @@
             });
         }
 
+        // --- SYLWETKA I KALENDARZ AKTYWNOŚCI ---
         function addBodyMeasurement() {
             const weight = parseFloat(document.getElementById('body-weight').value);
             const waist = parseFloat(document.getElementById('body-waist').value) || null;
@@ -1827,8 +1893,9 @@
             }).join('');
         }
 
+        // --- KOPIA ZAPASOWA ---
         function downloadBackup() {
-            const payload = { version: 3.41, logs, plans, bodyLogs, theme: savedTheme, bgPreset: savedBgPreset, exportedAt: new Date().toISOString() };
+            const payload = { version: 3.42, logs, plans, bodyLogs, theme: savedTheme, bgPreset: savedBgPreset, exportedAt: new Date().toISOString() };
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -1863,9 +1930,10 @@
             reader.readAsText(file);
         }
 
+        // --- TRYB OFFLINE (INLINE SERVICE WORKER) ---
         if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
             const swCode = `
-                const CACHE_NAME = 'progresshub-v3-4-1';
+                const CACHE_NAME = 'progresshub-v3-4-2';
                 self.addEventListener('install', e => {
                     e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(['./'])));
                     self.skipWaiting();
@@ -1884,6 +1952,7 @@
             navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
         }
 
+        // --- START ---
         setTheme(savedTheme);
         applyBackgroundStyle();
         refreshUI(true);
