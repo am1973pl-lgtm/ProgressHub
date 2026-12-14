@@ -1,207 +1,321 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="pl" data-theme="violet">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
-    <meta name="theme-color" content="#121212">
-    <title>ProgresHub — Dziennik Treningowy</title>
+    <meta name="theme-color" content="#090a0d">
+    <title>ProgresHub v3 — Dziennik Treningowy</title>
     <style>
-        :root {
-            --bg: #0f1115;
-            --card: #181b21;
-            --card-alt: #22262f;
+        :root, [data-theme="violet"] {
             --primary: #8b5cf6;
-            --primary-hover: #7c3aed;
+            --primary-soft: rgba(139, 92, 246, 0.16);
+            --primary-glow: rgba(139, 92, 246, 0.35);
+        }
+        [data-theme="emerald"] {
+            --primary: #10b981;
+            --primary-soft: rgba(16, 185, 129, 0.16);
+            --primary-glow: rgba(16, 185, 129, 0.35);
+        }
+        [data-theme="amber"] {
+            --primary: #f59e0b;
+            --primary-soft: rgba(245, 158, 11, 0.16);
+            --primary-glow: rgba(245, 158, 11, 0.35);
+        }
+        [data-theme="cyan"] {
+            --primary: #06b6d4;
+            --primary-soft: rgba(6, 182, 212, 0.16);
+            --primary-glow: rgba(6, 182, 212, 0.35);
+        }
+
+        :root {
+            --bg: #090a0d;
+            --card: #12151c;
+            --card-alt: #1a1e28;
+            --card-elevated: #222734;
             --secondary: #10b981;
-            --accent: #f59e0b;
+            --gold: #fbbf24;
             --text: #f3f4f6;
             --text-muted: #9ca3af;
             --danger: #ef4444;
-            --border: #2d323e;
+            --border: #262b38;
         }
-        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
         body {
             background-color: var(--bg);
             color: var(--text);
             margin: 0;
             padding: 14px;
-            padding-bottom: 90px;
+            padding-bottom: 96px;
+            line-height: 1.4;
         }
+
+        .num { font-variant-numeric: tabular-nums; }
+
+        /* Nagłówek */
         header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
-        header h1 { margin: 0; font-size: 1.35rem; letter-spacing: -0.5px; }
-        header span { color: var(--primary); }
-        .badge {
-            background: var(--card-alt);
-            border: 1px solid var(--border);
-            padding: 4px 10px;
-            border-radius: 20px;
-            font-size: 0.78rem;
-            color: var(--text-muted);
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
+        .brand-logo {
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, var(--primary), #10b981);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1rem;
+            color: #fff;
+            box-shadow: 0 4px 12px var(--primary-glow);
+        }
+        header h1 { margin: 0; font-size: 1.3rem; letter-spacing: -0.4px; }
+        header h1 span { color: var(--primary); }
 
-        /* Pasek timera */
-        .timer-bar {
+        .session-pills {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        .pill {
             background: var(--card);
             border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 12px 14px;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        .pill strong { color: var(--text); }
+
+        /* Pasek timera przerw */
+        .timer-bar {
+            background: linear-gradient(180deg, var(--card-alt), var(--card));
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 10px 14px;
             margin-bottom: 14px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
+            gap: 8px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
         }
+        .timer-label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
         .timer-display {
-            font-size: 1.6rem;
+            font-size: 1.65rem;
             font-weight: 800;
-            font-variant-numeric: tabular-nums;
             color: var(--secondary);
-            min-width: 78px;
+            min-width: 82px;
         }
-        .timer-display.running { color: var(--accent); }
-        .timer-controls { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+        .timer-display.running { color: var(--gold); }
+        .timer-controls { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
         .timer-btn {
-            background: var(--card-alt);
+            background: var(--card-elevated);
             color: var(--text);
             border: 1px solid var(--border);
             border-radius: 8px;
-            padding: 7px 10px;
+            padding: 8px 10px;
             font-size: 0.8rem;
-            font-weight: 600;
+            font-weight: 700;
             width: auto;
+            cursor: pointer;
         }
-        .timer-btn.active { border-color: var(--primary); color: var(--primary); }
-        .timer-btn.stop { background: rgba(239, 68, 68, 0.15); color: var(--danger); border-color: rgba(239, 68, 68, 0.3); }
+        .timer-btn:active { transform: scale(0.96); }
+        .timer-btn.stop { background: rgba(239, 68, 68, 0.14); color: var(--danger); border-color: rgba(239, 68, 68, 0.3); }
 
-        /* Karty i formularze */
+        /* Karty */
         .card {
             background: var(--card);
             border: 1px solid var(--border);
             padding: 16px;
-            border-radius: 14px;
+            border-radius: 16px;
             margin-bottom: 14px;
         }
-        h2 { margin: 0 0 12px 0; font-size: 1.1rem; }
-        label { display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px; font-weight: 500; }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        h2 { margin: 0; font-size: 1.05rem; letter-spacing: -0.2px; }
+        label { display: block; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 4px; font-weight: 600; }
+
         input, select {
             width: 100%;
-            padding: 11px 12px;
-            margin-bottom: 12px;
-            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 11px;
             border: 1px solid var(--border);
             background: var(--card-alt);
             color: var(--text);
             font-size: 1rem;
         }
         input:focus, select:focus { outline: none; border-color: var(--primary); }
+
         .row { display: flex; gap: 10px; }
         .row > div { flex: 1; }
 
+        /* Szybkie przyciski +/- */
+        .stepper-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 5px;
+            margin-top: -4px;
+            margin-bottom: 12px;
+        }
+        .step-btn {
+            background: var(--card-alt);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 8px;
+            padding: 8px 2px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+        }
+        .step-btn:active { background: var(--primary-soft); border-color: var(--primary); }
+
+        .reps-stepper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+            margin-top: -4px;
+            margin-bottom: 12px;
+        }
+
+        /* Główne przyciski */
         button.primary {
             width: 100%;
-            padding: 14px;
+            padding: 15px;
             border: none;
-            border-radius: 10px;
+            border-radius: 12px;
             background: var(--primary);
             color: #fff;
-            font-weight: 700;
-            font-size: 1rem;
+            font-weight: 800;
+            font-size: 1.02rem;
             cursor: pointer;
+            box-shadow: 0 4px 16px var(--primary-glow);
         }
-        button.primary:active { background: var(--primary-hover); transform: scale(0.99); }
+        button.primary:active { transform: scale(0.98); opacity: 0.92; }
         button.secondary {
             width: 100%;
             padding: 12px;
             border: 1px solid var(--border);
-            border-radius: 10px;
+            border-radius: 11px;
             background: var(--card-alt);
             color: var(--text);
             font-weight: 600;
-            font-size: 0.92rem;
+            font-size: 0.9rem;
             margin-top: 8px;
+            cursor: pointer;
         }
         button.danger-icon {
             background: transparent;
             border: none;
             color: var(--danger);
-            font-size: 0.82rem;
-            padding: 6px 8px;
+            font-size: 0.8rem;
+            padding: 6px;
             width: auto;
+            cursor: pointer;
         }
 
-        /* Podpowiedź poprzedniego wyniku */
-        .last-perf {
-            background: rgba(16, 185, 129, 0.1);
-            border: 1px solid rgba(16, 185, 129, 0.25);
-            border-radius: 10px;
+        /* Podpowiedź progresji */
+        .perf-box {
+            background: var(--primary-soft);
+            border: 1px solid var(--primary);
+            border-radius: 11px;
             padding: 10px 12px;
             margin-bottom: 12px;
-            font-size: 0.85rem;
+            font-size: 0.84rem;
             display: none;
         }
-        .last-perf strong { color: var(--secondary); }
+        .perf-box .target { color: var(--secondary); font-weight: 700; margin-top: 3px; }
 
-        /* Pasek szybkiego wyboru z planu */
+        /* Chipy ćwiczeń z planu */
         .chips {
             display: flex;
-            gap: 6px;
+            gap: 7px;
             overflow-x: auto;
-            padding-bottom: 8px;
-            margin-bottom: 8px;
+            padding-bottom: 6px;
+            margin-bottom: 10px;
         }
         .chip {
             background: var(--card-alt);
             border: 1px solid var(--border);
             color: var(--text);
-            padding: 6px 12px;
+            padding: 8px 13px;
             border-radius: 20px;
             font-size: 0.82rem;
+            font-weight: 600;
             white-space: nowrap;
             cursor: pointer;
         }
-        .chip.selected { background: var(--primary); border-color: var(--primary); color: #fff; }
+        .chip.done { border-color: var(--secondary); color: var(--secondary); }
+        .chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
 
-        /* Lista logów */
+        /* Wpisy historii */
         .day-group-header {
-            font-size: 0.82rem;
-            font-weight: 700;
+            font-size: 0.78rem;
+            font-weight: 800;
             color: var(--primary);
             text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin: 14px 0 6px 0;
+            letter-spacing: 0.6px;
+            margin: 16px 0 6px 0;
             padding-bottom: 4px;
             border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
         }
         .log-item {
-            padding: 10px 0;
-            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding: 11px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 8px;
         }
         .log-item:last-child { border-bottom: none; }
-        .log-title { font-weight: 600; font-size: 0.98rem; }
-        .log-cat {
-            font-size: 0.7rem;
+        .log-title { font-weight: 700; font-size: 0.96rem; }
+        .badge-cat {
+            font-size: 0.68rem;
             background: var(--card-alt);
             color: var(--text-muted);
-            padding: 2px 6px;
+            padding: 2px 7px;
             border-radius: 6px;
-            margin-left: 6px;
-            vertical-align: middle;
+            margin-left: 5px;
         }
-        .log-details { font-size: 0.9rem; color: var(--secondary); margin-top: 3px; font-weight: 600; }
-        .log-note { font-size: 0.8rem; color: var(--text-muted); font-style: italic; margin-top: 2px; }
-        .log-meta { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
+        .badge-pr {
+            font-size: 0.7rem;
+            background: rgba(251, 191, 36, 0.16);
+            color: var(--gold);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            padding: 1px 6px;
+            border-radius: 6px;
+            margin-left: 5px;
+            font-weight: 800;
+        }
+        .log-details { font-size: 0.92rem; color: var(--secondary); margin-top: 3px; font-weight: 700; }
+        .log-note { font-size: 0.79rem; color: var(--text-muted); font-style: italic; margin-top: 2px; }
+        .log-meta { font-size: 0.73rem; color: var(--text-muted); margin-top: 2px; }
 
-        /* Statystyki i wykres */
+        /* Statystyki i wykresy */
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -210,19 +324,62 @@
         }
         .stat-box {
             background: var(--card-alt);
-            padding: 10px;
-            border-radius: 10px;
+            border: 1px solid var(--border);
+            padding: 10px 6px;
+            border-radius: 12px;
             text-align: center;
         }
-        .stat-val { font-size: 1.15rem; font-weight: 800; color: var(--primary); }
-        .stat-lbl { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+        .stat-val { font-size: 1.12rem; font-weight: 800; color: var(--primary); }
+        .stat-lbl { font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; }
+
         canvas {
             width: 100%;
-            height: 190px;
+            height: 195px;
             background: var(--card-alt);
-            border-radius: 10px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
             display: block;
         }
+
+        /* Mapa regularności (Heatmap 84 dni) */
+        .heatmap-grid {
+            display: grid;
+            grid-template-columns: repeat(14, 1fr);
+            gap: 5px;
+            margin-top: 10px;
+        }
+        .heat-cell {
+            aspect-ratio: 1;
+            border-radius: 4px;
+            background: var(--card-alt);
+            border: 1px solid var(--border);
+        }
+        .heat-cell.lvl-1 { background: var(--primary-soft); border-color: var(--primary); }
+        .heat-cell.lvl-2 { background: var(--primary); border-color: var(--primary); }
+        .heat-cell.today { outline: 2px solid var(--secondary); outline-offset: 1px; }
+
+        /* Przypomnienie o pomiarze */
+        .reminder-banner {
+            background: rgba(245, 158, 11, 0.14);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            color: var(--gold);
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            margin-bottom: 12px;
+            display: none;
+        }
+
+        /* Przełącznik motywów */
+        .theme-dots { display: flex; gap: 10px; margin-top: 6px; }
+        .theme-dot {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 2px solid var(--border);
+            cursor: pointer;
+        }
+        .theme-dot.active { border-color: #fff; transform: scale(1.1); }
 
         /* Dolna nawigacja */
         .bottom-nav {
@@ -230,7 +387,8 @@
             bottom: 0;
             left: 0;
             right: 0;
-            background: var(--card);
+            background: rgba(18, 21, 28, 0.96);
+            backdrop-filter: blur(10px);
             border-top: 1px solid var(--border);
             display: flex;
             justify-content: space-around;
@@ -241,25 +399,27 @@
             background: none;
             border: none;
             color: var(--text-muted);
-            font-size: 0.75rem;
+            font-size: 0.72rem;
             display: flex;
             flex-direction: column;
             align-items: center;
             gap: 3px;
-            padding: 4px 12px;
+            padding: 4px 10px;
             width: auto;
+            cursor: pointer;
         }
-        .nav-item.active { color: var(--primary); font-weight: 700; }
-        .nav-icon { font-size: 1.25rem; }
+        .nav-item.active { color: var(--primary); font-weight: 800; }
+        .nav-icon { font-size: 1.2rem; }
 
         .tab-section { display: none; }
         .tab-section.active { display: block; }
+
         .checkbox-row {
             display: flex;
             align-items: center;
             gap: 8px;
             margin-bottom: 12px;
-            font-size: 0.85rem;
+            font-size: 0.84rem;
             color: var(--text-muted);
         }
         .checkbox-row input { width: auto; margin: 0; }
@@ -268,15 +428,21 @@
 <body>
 
     <header>
-        <h1>Progres<span>Hub</span></h1>
-        <div class="badge" id="today-summary">Dziś: 0 serii</div>
+        <div class="brand">
+            <div class="brand-logo">PH</div>
+            <h1>Progres<span>Hub</span></h1>
+        </div>
+        <div class="session-pills num">
+            <div class="pill" id="session-time-pill">⏱ 0m</div>
+            <div class="pill" id="today-summary"><strong>0</strong> serii • <strong>0</strong> kg</div>
+        </div>
     </header>
 
     <!-- Timer przerw -->
     <div class="timer-bar">
         <div>
-            <div style="font-size: 0.72rem; color: var(--text-muted);">Przerwa</div>
-            <div class="timer-display" id="timer-display">01:30</div>
+            <div class="timer-label">Stoper przerwy</div>
+            <div class="timer-display num" id="timer-display">01:30</div>
         </div>
         <div class="timer-controls">
             <button class="timer-btn" onclick="startTimer(60)">60s</button>
@@ -290,15 +456,16 @@
     <!-- ZAKŁADKA 1: TRENING -->
     <div id="tab-workout" class="tab-section active">
         <div class="card">
-            <h2>Zapisz serię</h2>
-
-            <!-- Szybki wybór z szablonów -->
-            <div id="plan-selector-wrap" style="margin-bottom: 10px;">
-                <select id="active-plan-select" onchange="renderPlanChips()" style="margin-bottom: 6px; padding: 8px; font-size: 0.88rem;">
-                    <option value="">-- Wybierz plan (opcjonalnie) --</option>
-                </select>
-                <div class="chips" id="plan-chips"></div>
+            <div class="card-header">
+                <h2 id="today-plan-title">Zapisz serię</h2>
+                <span style="font-size: 0.78rem; color: var(--text-muted);" id="today-weekday-label"></span>
             </div>
+
+            <!-- Wybór planu i kafelki ćwiczeń -->
+            <select id="active-plan-select" onchange="renderPlanChips()" style="margin-bottom: 8px; padding: 9px 12px; font-size: 0.88rem;">
+                <option value="">-- Wybierz plan treningowy --</option>
+            </select>
+            <div class="chips" id="plan-chips"></div>
 
             <div class="row">
                 <div style="flex: 2;">
@@ -315,61 +482,75 @@
                         <option value="Barki">Barki</option>
                         <option value="Ręce">Ręce</option>
                         <option value="Brzuch">Brzuch</option>
-                        <option value="Inne">Inne</option>
+                        <option value="Cardio">Cardio</option>
                     </select>
                 </div>
             </div>
 
-            <!-- Podpowiedź poprzedniego wyniku -->
-            <div class="last-perf" id="last-perf-box"></div>
+            <!-- Podpowiedź ostatniego wyniku i cel progresji -->
+            <div class="perf-box" id="last-perf-box"></div>
 
             <div class="row">
-                <div>
+                <div style="flex: 1.35;">
                     <label for="weight">Ciężar (kg)</label>
-                    <input type="number" id="weight" step="0.5" placeholder="80" inputmode="decimal">
+                    <input type="number" id="weight" class="num" step="0.5" placeholder="80" inputmode="decimal">
+                    <div class="stepper-grid num">
+                        <button type="button" class="step-btn" onclick="adjustVal('weight', -2.5)">-2.5</button>
+                        <button type="button" class="step-btn" onclick="adjustVal('weight', -1)">-1</button>
+                        <button type="button" class="step-btn" onclick="adjustVal('weight', 1)">+1</button>
+                        <button type="button" class="step-btn" onclick="adjustVal('weight', 2.5)">+2.5</button>
+                        <button type="button" class="step-btn" onclick="adjustVal('weight', 5)">+5</button>
+                    </div>
                 </div>
-                <div>
+                <div style="flex: 1;">
                     <label for="reps">Powtórzenia</label>
-                    <input type="number" id="reps" placeholder="10" inputmode="numeric">
+                    <input type="number" id="reps" class="num" placeholder="10" inputmode="numeric">
+                    <div class="reps-stepper num">
+                        <button type="button" class="step-btn" onclick="adjustVal('reps', -1)">-1 powt.</button>
+                        <button type="button" class="step-btn" onclick="adjustVal('reps', 1)">+1 powt.</button>
+                    </div>
                 </div>
             </div>
 
-            <label for="note">Notatka (opcjonalnie)</label>
-            <input type="text" id="note" placeholder="np. RIR 2, wolne opuszczanie">
+            <label for="note">Notatka do serii (opcjonalnie)</label>
+            <input type="text" id="note" placeholder="np. RIR 2, rozgrzewka, drop-set">
 
             <label class="checkbox-row">
                 <input type="checkbox" id="auto-timer" checked>
-                <span>Uruchom stoper przerwy (90s) po zapisaniu serii</span>
+                <span>Automatycznie włącz stoper po zapisaniu serii</span>
             </label>
 
             <button class="primary" onclick="addSet()">+ Zapisz serię</button>
         </div>
 
         <div class="card">
-            <h2>Dzisiejszy trening</h2>
+            <div class="card-header">
+                <h2>Dzisiejsza sesja</h2>
+                <button class="danger-icon" onclick="resetSessionClock()" title="Wyzeruj stoper sesji">Reset czasu</button>
+            </div>
             <div id="today-logs-container"></div>
         </div>
     </div>
 
-    <!-- ZAKŁADKA 2: HISTORIA I WYKRESY -->
+    <!-- ZAKŁADKA 2: PROGRES I HISTORIA -->
     <div id="tab-history" class="tab-section">
         <div class="card">
-            <h2>Progres i statystyki</h2>
-            <label for="stats-exercise">Wybierz ćwiczenie do analizy</label>
+            <h2>Analiza progresu</h2>
+            <label for="stats-exercise">Wybierz ćwiczenie</label>
             <select id="stats-exercise" onchange="renderStatsAndChart()"></select>
 
-            <div class="stats-grid">
+            <div class="stats-grid num">
                 <div class="stat-box">
                     <div class="stat-val" id="stat-pr">-</div>
-                    <div class="stat-lbl">Rekord (kg)</div>
+                    <div class="stat-lbl">Rekord (PR)</div>
                 </div>
                 <div class="stat-box">
                     <div class="stat-val" id="stat-1rm">-</div>
                     <div class="stat-lbl">Szac. 1RM</div>
                 </div>
                 <div class="stat-box">
-                    <div class="stat-val" id="stat-sets">0</div>
-                    <div class="stat-lbl">Łącznie serii</div>
+                    <div class="stat-val" id="stat-vol">0 t</div>
+                    <div class="stat-lbl">Tonaż łączny</div>
                 </div>
             </div>
 
@@ -377,7 +558,7 @@
         </div>
 
         <div class="card">
-            <h2>Pełna historia</h2>
+            <h2>Historia treningów</h2>
             <div class="row">
                 <div>
                     <select id="filter-category" onchange="renderFullHistory()">
@@ -388,7 +569,7 @@
                         <option value="Barki">Barki</option>
                         <option value="Ręce">Ręce</option>
                         <option value="Brzuch">Brzuch</option>
-                        <option value="Inne">Inne</option>
+                        <option value="Cardio">Cardio</option>
                     </select>
                 </div>
                 <div>
@@ -401,13 +582,83 @@
         </div>
     </div>
 
-    <!-- ZAKŁADKA 3: PLANY I KOPIA ZAPASOWA -->
+    <!-- ZAKŁADKA 3: SYLWETKA I KALENDARZ -->
+    <div id="tab-body" class="tab-section">
+        <div class="card">
+            <div class="card-header">
+                <h2>Regularność (ostatnie 12 tyg.)</h2>
+                <span class="pill num" id="month-workouts-pill">Ten miesiąc: 0</span>
+            </div>
+            <div class="heatmap-grid" id="activity-heatmap"></div>
+            <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 8px; display: flex; justify-content: space-between;">
+                <span>84 dni temu</span>
+                <span>Dzisiaj</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Pomiary sylwetki</h2>
+            <div class="reminder-banner" id="weight-reminder">
+                ⏰ Minęło ponad 7 dni od ostatniego wpisu wagi — warto zaktualizować pomiar!
+            </div>
+
+            <div class="row">
+                <div>
+                    <label for="body-weight">Waga (kg)</label>
+                    <input type="number" id="body-weight" class="num" step="0.1" placeholder="82.5" inputmode="decimal">
+                </div>
+                <div>
+                    <label for="body-waist">Pas (cm)</label>
+                    <input type="number" id="body-waist" class="num" step="0.5" placeholder="84" inputmode="decimal">
+                </div>
+            </div>
+            <div class="row">
+                <div>
+                    <label for="body-chest">Klatka (cm)</label>
+                    <input type="number" id="body-chest" class="num" step="0.5" placeholder="105" inputmode="decimal">
+                </div>
+                <div>
+                    <label for="body-arm">Ramię (cm)</label>
+                    <input type="number" id="body-arm" class="num" step="0.5" placeholder="39" inputmode="decimal">
+                </div>
+                <div>
+                    <label for="body-thigh">Udo (cm)</label>
+                    <input type="number" id="body-thigh" class="num" step="0.5" placeholder="60" inputmode="decimal">
+                </div>
+            </div>
+            <button class="primary" onclick="addBodyMeasurement()">+ Zapisz pomiar</button>
+
+            <div style="margin-top: 14px;">
+                <canvas id="body-chart" width="600" height="260"></canvas>
+            </div>
+            <div id="body-logs-container" style="margin-top: 10px;"></div>
+        </div>
+    </div>
+
+    <!-- ZAKŁADKA 4: PLANY I USTAWIENIA -->
     <div id="tab-plans" class="tab-section">
         <div class="card">
-            <h2>Moje szablony treningowe</h2>
-            <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0;">Stwórz plan (np. FBW A, Push, Pull), aby na siłowni wybierać ćwiczenia jednym kliknięciem.</p>
-            <label for="plan-name">Nazwa planu</label>
-            <input type="text" id="plan-name" placeholder="np. Push — Klatka i Barki">
+            <h2>Harmonogram i plany treningowe</h2>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0;">Przypisz plan do dnia tygodnia, aby automatycznie otwierał się w dniu treningu.</p>
+            <div class="row">
+                <div style="flex: 1.5;">
+                    <label for="plan-name">Nazwa planu</label>
+                    <input type="text" id="plan-name" placeholder="np. Push A">
+                </div>
+                <div style="flex: 1;">
+                    <label for="plan-day">Dzień tygodnia</label>
+                    <select id="plan-day">
+                        <option value="">Dowolny</option>
+                        <option value="1">Poniedziałek</option>
+                        <option value="2">Wtorek</option>
+                        <option value="3">Środa</option>
+                        <option value="4">Czwartek</option>
+                        <option value="5">Piątek</option>
+                        <option value="6">Sobota</option>
+                        <option value="0">Niedziela</option>
+                    </select>
+                </div>
+            </div>
             <label for="plan-exercises">Ćwiczenia (oddziel przecinkiem)</label>
             <input type="text" id="plan-exercises" placeholder="np. Wyciskanie leżąc, Wyciskanie hantli skos, Wznosy bokiem">
             <button class="primary" onclick="savePlan()">Zapisz plan</button>
@@ -415,15 +666,26 @@
         </div>
 
         <div class="card">
+            <h2>Wygląd aplikacji</h2>
+            <label>Kolor akcentu</label>
+            <div class="theme-dots">
+                <div class="theme-dot" style="background: #8b5cf6;" data-t="violet" onclick="setTheme('violet')"></div>
+                <div class="theme-dot" style="background: #10b981;" data-t="emerald" onclick="setTheme('emerald')"></div>
+                <div class="theme-dot" style="background: #f59e0b;" data-t="amber" onclick="setTheme('amber')"></div>
+                <div class="theme-dot" style="background: #06b6d4;" data-t="cyan" onclick="setTheme('cyan')"></div>
+            </div>
+        </div>
+
+        <div class="card">
             <h2>Kopia zapasowa (Plik JSON)</h2>
-            <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0;">Wszystkie dane są zapisywane w pamięci Twojego telefonu. Pobierz plik raz na jakiś czas jako kopię bezpieczeństwa.</p>
-            <button class="secondary" onclick="downloadBackup()">⬇️ Pobierz plik z kopią zapasową</button>
-            <button class="secondary" onclick="document.getElementById('import-file').click()">⬆️ Wgraj kopię z pliku</button>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0;">Dane są zapisywane w pamięci telefonu. Pobierz plik kopii przed zmianą urządzenia.</p>
+            <button class="secondary" onclick="downloadBackup()">⬇️ Pobierz pełną kopię (.json)</button>
+            <button class="secondary" onclick="document.getElementById('import-file').click()">⬆️ Przywróć kopię z pliku</button>
             <input type="file" id="import-file" accept=".json" style="display: none;" onchange="uploadBackup(event)">
         </div>
     </div>
 
-    <!-- Dolny pasek nawigacji -->
+    <!-- Dolna nawigacja -->
     <nav class="bottom-nav">
         <button class="nav-item active" onclick="switchTab('workout', this)">
             <span class="nav-icon">🏋️</span>
@@ -433,35 +695,82 @@
             <span class="nav-icon">📈</span>
             <span>Progres</span>
         </button>
+        <button class="nav-item" onclick="switchTab('body', this)">
+            <span class="nav-icon">⚖️</span>
+            <span>Sylwetka</span>
+        </button>
         <button class="nav-item" onclick="switchTab('plans', this)">
-            <span class="nav-icon">📋</span>
-            <span>Plany / Kopia</span>
+            <span class="nav-icon">⚙️</span>
+            <span>Plany / Opcje</span>
         </button>
     </nav>
 
     <script>
-        // Baza danych w localStorage
+        // --- DANE I STAN ---
         let logs = JSON.parse(localStorage.getItem('gym_logs')) || [];
         let plans = JSON.parse(localStorage.getItem('gym_plans')) || [
-            { name: 'FBW Przykładowy', exercises: ['Przysiad ze sztangą', 'Wyciskanie leżąc', 'Wiosłowanie sztangą', 'Wyciskanie żołnierskie'] }
+            { name: 'FBW Start', day: '1', exercises: ['Przysiad ze sztangą', 'Wyciskanie leżąc', 'Wiosłowanie sztangą', 'Wyciskanie żołnierskie'] }
         ];
+        let bodyLogs = JSON.parse(localStorage.getItem('gym_body_logs')) || [];
+        let savedTheme = localStorage.getItem('gym_theme') || 'violet';
 
-        // Zmienne timera
+        const WEEKDAYS = ['Niedziela', 'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota'];
         let timerInterval = null;
         let timerEndTime = null;
         let defaultRestSeconds = 90;
 
-        function getTodayStr() {
+        // --- MOTYW ---
+        function setTheme(themeName) {
+            savedTheme = themeName;
+            document.documentElement.setAttribute('data-theme', themeName);
+            localStorage.setItem('gym_theme', themeName);
+            document.querySelectorAll('.theme-dot').forEach(d => {
+                d.classList.toggle('active', d.dataset.t === themeName);
+            });
+            renderStatsAndChart();
+            renderBodySection();
+        }
+
+        // --- DATY I CZAS SESJI ---
+        function getDateKey(dateObj = new Date()) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function getTodayPL() {
             return new Date().toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        }
+
+        function updateSessionClock() {
+            const todayKey = getDateKey();
+            const storedStart = localStorage.getItem('gym_session_start_' + todayKey);
+            const pill = document.getElementById('session-time-pill');
+            if (!storedStart) {
+                pill.textContent = '⏱ 0m';
+                return;
+            }
+            const mins = Math.max(1, Math.floor((Date.now() - parseInt(storedStart, 10)) / 60000));
+            const h = Math.floor(mins / 60);
+            const m = mins % 60;
+            pill.textContent = h > 0 ? `⏱ ${h}h ${m}m` : `⏱ ${m}m`;
+        }
+
+        function resetSessionClock() {
+            const todayKey = getDateKey();
+            localStorage.setItem('gym_session_start_' + todayKey, String(Date.now()));
+            updateSessionClock();
         }
 
         function saveAll() {
             localStorage.setItem('gym_logs', JSON.stringify(logs));
             localStorage.setItem('gym_plans', JSON.stringify(plans));
+            localStorage.setItem('gym_body_logs', JSON.stringify(bodyLogs));
             refreshUI();
         }
 
-        // Nawigacja między zakładkami
+        // --- NAWIGACJA ---
         function switchTab(tabName, btn) {
             document.querySelectorAll('.tab-section').forEach(el => el.classList.remove('active'));
             document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
@@ -471,17 +780,25 @@
             if (tabName === 'history') {
                 renderStatsAndChart();
                 renderFullHistory();
+            } else if (tabName === 'body') {
+                renderBodySection();
             }
         }
 
-        // Timer przerw
+        // --- STEPPERY CIĘŻARU I POWTÓRZEŃ ---
+        function adjustVal(fieldId, delta) {
+            const input = document.getElementById(fieldId);
+            const current = parseFloat(input.value) || 0;
+            const next = Math.max(0, Math.round((current + delta) * 10) / 10);
+            input.value = next;
+        }
+
+        // --- TIMER PRZERW ---
         function startTimer(seconds) {
             stopTimer();
             defaultRestSeconds = seconds;
             timerEndTime = Date.now() + seconds * 1000;
-            const display = document.getElementById('timer-display');
-            display.classList.add('running');
-
+            document.getElementById('timer-display').classList.add('running');
             updateTimerDisplay();
             timerInterval = setInterval(updateTimerDisplay, 250);
         }
@@ -523,37 +840,49 @@
             } catch (e) {}
         }
 
-        // Dodawanie serii
+        // --- DODAWANIE SERII I WYKRYWANIE PR ---
         function addSet() {
             const exercise = document.getElementById('exercise').value.trim();
             const category = document.getElementById('category').value;
             const weight = parseFloat(document.getElementById('weight').value) || 0;
-            const reps = parseInt(document.getElementById('reps').value);
+            const reps = parseInt(document.getElementById('reps').value, 10);
             const note = document.getElementById('note').value.trim();
 
             if (!exercise || !reps) {
-                alert('Wpisz nazwę ćwiczenia i liczbę powtórzeń.');
+                alert('Wpisz nazwę ćwiczenia oraz liczbę powtórzeń.');
                 return;
             }
 
+            // Sprawdzenie, czy to nowy rekord (PR) dla tego ćwiczenia
+            const prevLogs = logs.filter(l => l.exercise.toLowerCase() === exercise.toLowerCase());
+            const prevMaxWeight = prevLogs.length ? Math.max(...prevLogs.map(l => l.weight)) : 0;
+            const isPR = weight > 0 && prevLogs.length > 0 && weight > prevMaxWeight;
+
             const now = new Date();
+            const isoDay = getDateKey(now);
+            if (!localStorage.getItem('gym_session_start_' + isoDay)) {
+                localStorage.setItem('gym_session_start_' + isoDay, String(now.getTime()));
+            }
+
             const entry = {
                 id: Date.now(),
-                day: getTodayStr(),
+                isoDay,
+                day: getTodayPL(),
                 time: now.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }),
                 date: now.toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
                 exercise,
                 category,
                 weight,
                 reps,
-                note
+                note,
+                isPR
             };
 
             logs.unshift(entry);
-            document.getElementById('reps').value = '';
             document.getElementById('note').value = '';
             saveAll();
             onExerciseChange();
+            updateSessionClock();
 
             if (document.getElementById('auto-timer').checked) {
                 startTimer(defaultRestSeconds);
@@ -567,7 +896,7 @@
             }
         }
 
-        // Podpowiedź ostatniego wyniku dla wybranego ćwiczenia
+        // --- INTELIGENTNA PODPOWIEDŹ PROGRESJI ---
         function onExerciseChange() {
             const val = document.getElementById('exercise').value.trim().toLowerCase();
             const box = document.getElementById('last-perf-box');
@@ -578,26 +907,38 @@
 
             const match = logs.find(l => l.exercise.toLowerCase() === val);
             if (match) {
-                const est1RM = Math.round(match.weight * (1 + match.reps / 30));
                 if (match.category) document.getElementById('category').value = match.category;
-                box.innerHTML = `Ostatnio (${match.day || match.date}): <strong>${match.weight} kg × ${match.reps}</strong> (szac. 1RM: ${est1RM} kg)`;
+                if (!document.getElementById('weight').value) document.getElementById('weight').value = match.weight;
+
+                const nextTarget = match.reps >= 12
+                    ? `Cel dziś: ${match.weight + 2.5} kg × 8–10 powt.`
+                    : `Cel dziś: ${match.weight} kg × ${match.reps + 1} powt. (lub ${match.weight + 2.5} kg)`;
+
+                box.innerHTML = `
+                    <div>Ostatnio (${match.day || match.date}): <strong>${match.weight} kg × ${match.reps}</strong></div>
+                    <div class="target">🎯 ${nextTarget}</div>
+                `;
                 box.style.display = 'block';
             } else {
                 box.style.display = 'none';
             }
         }
 
-        // Plany treningowe
+        // --- PLANY I HARMONOGRAM TYGODNIA ---
         function savePlan() {
             const name = document.getElementById('plan-name').value.trim();
+            const day = document.getElementById('plan-day').value;
             const rawEx = document.getElementById('plan-exercises').value.trim();
+
             if (!name || !rawEx) {
-                alert('Podaj nazwę planu oraz ćwiczenia oddzielone przecinkiem.');
+                alert('Podaj nazwę planu oraz listę ćwiczeń oddzieloną przecinkami.');
                 return;
             }
+
             const exercises = rawEx.split(',').map(s => s.trim()).filter(Boolean);
-            plans.push({ name, exercises });
+            plans.push({ name, day, exercises });
             document.getElementById('plan-name').value = '';
+            document.getElementById('plan-day').value = '';
             document.getElementById('plan-exercises').value = '';
             saveAll();
         }
@@ -609,58 +950,92 @@
             }
         }
 
-        function renderPlansUI() {
+        function renderPlansUI(autoSelectToday = false) {
             const select = document.getElementById('active-plan-select');
-            const currentVal = select.value;
-            select.innerHTML = '<option value="">-- Szybki wybór z planu --</option>' +
-                plans.map((p, idx) => `<option value="${idx}">${p.name}</option>`).join('');
-            select.value = currentVal;
+            const prevVal = select.value;
+            const todayDow = String(new Date().getDay());
+
+            select.innerHTML = '<option value="">-- Wybierz plan treningowy --</option>' +
+                plans.map((p, idx) => {
+                    const dayTag = p.day !== '' && p.day !== undefined ? ` (${WEEKDAYS[p.day]})` : '';
+                    return `<option value="${idx}">${p.name}${dayTag}</option>`;
+                }).join('');
+
+            if (autoSelectToday) {
+                const todayPlanIdx = plans.findIndex(p => String(p.day) === todayDow);
+                if (todayPlanIdx !== -1) select.value = String(todayPlanIdx);
+            } else if (prevVal !== '') {
+                select.value = prevVal;
+            }
+
             renderPlanChips();
 
             const list = document.getElementById('plans-list');
-            list.innerHTML = plans.map((p, idx) => `
-                <div class="log-item">
-                    <div>
-                        <div class="log-title">${p.name}</div>
-                        <div class="log-meta">${p.exercises.join(' • ')}</div>
+            list.innerHTML = plans.map((p, idx) => {
+                const dayLabel = p.day !== '' && p.day !== undefined ? `<span class="badge-cat">${WEEKDAYS[p.day]}</span>` : '';
+                return `
+                    <div class="log-item">
+                        <div>
+                            <div class="log-title">${p.name} ${dayLabel}</div>
+                            <div class="log-meta">${p.exercises.join(' • ')}</div>
+                        </div>
+                        <button class="danger-icon" onclick="deletePlan(${idx})">Usuń</button>
                     </div>
-                    <button class="danger-icon" onclick="deletePlan(${idx})">Usuń</button>
-                </div>
-            `).join('');
+                `;
+            }).join('');
         }
 
         function renderPlanChips() {
             const idx = document.getElementById('active-plan-select').value;
             const container = document.getElementById('plan-chips');
+            const titleEl = document.getElementById('today-plan-title');
+
             if (idx === '' || !plans[idx]) {
                 container.innerHTML = '';
+                titleEl.textContent = 'Zapisz serię';
                 return;
             }
-            container.innerHTML = plans[idx].exercises.map(ex =>
-                `<div class="chip" onclick="selectExerciseChip('${ex.replace(/'/g, "\\'")}')">${ex}</div>`
-            ).join('');
+
+            titleEl.textContent = `Plan: ${plans[idx].name}`;
+            const todayPL = getTodayPL();
+            const todayIso = getDateKey();
+            const doneToday = new Set(
+                logs.filter(l => l.isoDay === todayIso || l.day === todayPL).map(l => l.exercise.toLowerCase())
+            );
+            const activeEx = document.getElementById('exercise').value.trim().toLowerCase();
+
+            container.innerHTML = plans[idx].exercises.map(ex => {
+                const isDone = doneToday.has(ex.toLowerCase());
+                const isActive = activeEx === ex.toLowerCase();
+                const cls = `chip ${isDone ? 'done' : ''} ${isActive ? 'active' : ''}`;
+                return `<div class="${cls}" onclick="selectExerciseChip('${ex.replace(/'/g, "\\'")}')">${isDone ? '✓ ' : ''}${ex}</div>`;
+            }).join('');
         }
 
         function selectExerciseChip(exName) {
             document.getElementById('exercise').value = exName;
+            document.getElementById('weight').value = '';
             onExerciseChange();
+            renderPlanChips();
         }
 
-        // Odświeżanie list i widoków
-        function refreshUI() {
-            const today = getTodayStr();
-            const todayLogs = logs.filter(l => (l.day || (l.date && l.date.startsWith(today))));
-            document.getElementById('today-summary').textContent = `Dziś: ${todayLogs.length} serii`;
+        // --- GŁÓWNE ODŚWIEŻANIE WIDOKU ---
+        function refreshUI(isInitial = false) {
+            const todayPL = getTodayPL();
+            const todayIso = getDateKey();
+            document.getElementById('today-weekday-label').textContent = `${WEEKDAYS[new Date().getDay()]}, ${todayPL}`;
 
-            // Lista dzisiejsza
+            const todayLogs = logs.filter(l => l.isoDay === todayIso || l.day === todayPL || (l.date && l.date.startsWith(todayPL)));
+            const todayVolume = Math.round(todayLogs.reduce((acc, l) => acc + (l.weight * l.reps), 0));
+            document.getElementById('today-summary').innerHTML = `<strong>${todayLogs.length}</strong> serii • <strong>${todayVolume}</strong> kg`;
+
             const todayContainer = document.getElementById('today-logs-container');
             if (todayLogs.length === 0) {
-                todayContainer.innerHTML = '<p style="color: var(--text-muted); font-size: 0.88rem;">Brak serii zapisanych dzisiaj. Czas na pierwszą!</p>';
+                todayContainer.innerHTML = '<p style="color: var(--text-muted); font-size: 0.86rem;">Brak serii zapisanych dzisiaj. Wybierz ćwiczenie powyżej i ruszamy!</p>';
             } else {
                 todayContainer.innerHTML = todayLogs.map(renderLogRow).join('');
             }
 
-            // Unikalne ćwiczenia
             const uniqueEx = [...new Set(logs.map(l => l.exercise))].sort();
             document.getElementById('exercise-list').innerHTML = uniqueEx.map(ex => `<option value="${ex}">`).join('');
 
@@ -676,17 +1051,23 @@
                 : '<option value="">Brak danych</option>';
             if (uniqueEx.includes(prevStats)) statsEx.value = prevStats;
 
-            renderPlansUI();
+            renderPlansUI(isInitial);
             renderFullHistory();
             renderStatsAndChart();
+            renderBodySection();
+            updateSessionClock();
         }
 
         function renderLogRow(log) {
             return `
                 <div class="log-item">
                     <div>
-                        <div class="log-title">${log.exercise} ${log.category ? `<span class="log-cat">${log.category}</span>` : ''}</div>
-                        <div class="log-details">${log.weight} kg × ${log.reps} powt.</div>
+                        <div class="log-title">
+                            ${log.exercise}
+                            ${log.category ? `<span class="badge-cat">${log.category}</span>` : ''}
+                            ${log.isPR ? `<span class="badge-pr">🏆 PR</span>` : ''}
+                        </div>
+                        <div class="log-details num">${log.weight} kg × ${log.reps} powt.</div>
                         ${log.note ? `<div class="log-note">„${log.note}”</div>` : ''}
                         <div class="log-meta">${log.time || log.date}</div>
                     </div>
@@ -709,7 +1090,6 @@
                 return;
             }
 
-            // Grupowanie po dniu
             const groups = {};
             filtered.forEach(l => {
                 const dayKey = l.day || (l.date ? l.date.split(',')[0] : 'Inne');
@@ -717,20 +1097,30 @@
                 groups[dayKey].push(l);
             });
 
-            container.innerHTML = Object.keys(groups).map(day => `
-                <div class="day-group-header">${day}</div>
-                ${groups[day].map(renderLogRow).join('')}
-            `).join('');
+            container.innerHTML = Object.keys(groups).map(day => {
+                const dayVol = Math.round(groups[day].reduce((s, x) => s + x.weight * x.reps, 0));
+                return `
+                    <div class="day-group-header">
+                        <span>${day}</span>
+                        <span class="num">${dayVol} kg</span>
+                    </div>
+                    ${groups[day].map(renderLogRow).join('')}
+                `;
+            }).join('');
         }
 
-        // Statystyki i wykres na Canvas
+        // --- WYKRESY I STATYSTYKI ---
+        function getPrimaryColor() {
+            return getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#8b5cf6';
+        }
+
         function renderStatsAndChart() {
             const ex = document.getElementById('stats-exercise').value;
-            const exLogs = logs.filter(l => l.exercise === ex).slice().reverse(); // chronologicznie
+            const exLogs = logs.filter(l => l.exercise === ex).slice().reverse();
 
             const prEl = document.getElementById('stat-pr');
             const rmEl = document.getElementById('stat-1rm');
-            const setsEl = document.getElementById('stat-sets');
+            const volEl = document.getElementById('stat-vol');
             const canvas = document.getElementById('progress-chart');
             const ctx = canvas.getContext('2d');
 
@@ -739,40 +1129,46 @@
             if (exLogs.length === 0) {
                 prEl.textContent = '-';
                 rmEl.textContent = '-';
-                setsEl.textContent = '0';
+                volEl.textContent = '0 t';
                 ctx.fillStyle = '#9ca3af';
                 ctx.font = '20px sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText('Zapisz serie, aby zobaczyć wykres progresu', canvas.width / 2, canvas.height / 2);
+                ctx.fillText('Zapisz serie, aby zobaczyć wykres', canvas.width / 2, canvas.height / 2);
                 return;
             }
 
             const maxWeight = Math.max(...exLogs.map(l => l.weight));
             const max1RM = Math.max(...exLogs.map(l => Math.round(l.weight * (1 + l.reps / 30))));
+            const totalTons = (exLogs.reduce((s, l) => s + l.weight * l.reps, 0) / 1000).toFixed(1);
 
             prEl.textContent = `${maxWeight} kg`;
             rmEl.textContent = `${max1RM} kg`;
-            setsEl.textContent = exLogs.length;
+            volEl.textContent = `${totalTons} t`;
 
-            // Rysowanie wykresu maksymalnego ciężaru w każdym dniu treningowym
             const byDay = {};
             exLogs.forEach(l => {
                 const d = l.day || (l.date ? l.date.split(',')[0] : '');
                 if (!byDay[d] || l.weight > byDay[d]) byDay[d] = l.weight;
             });
 
-            const labels = Object.keys(byDay);
-            const values = Object.values(byDay);
+            drawLineChart(canvas, Object.keys(byDay).map(s => s.slice(0, 5)), Object.values(byDay), 'kg');
+        }
 
-            const pad = 45;
+        function drawLineChart(canvas, labels, values, unit) {
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (values.length === 0) return;
+
+            const pad = 46;
             const w = canvas.width - pad * 2;
             const h = canvas.height - pad * 2;
-            const minV = Math.min(...values) * 0.9;
-            const maxV = Math.max(...values) * 1.05 || 10;
+            const minV = Math.min(...values) * 0.94;
+            const maxV = Math.max(...values) * 1.04 || 10;
             const range = (maxV - minV) || 1;
+            const lineColor = getPrimaryColor();
 
-            // Linie pomocnicze
-            ctx.strokeStyle = '#2d323e';
+            ctx.strokeStyle = '#262b38';
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(pad, pad);
@@ -780,24 +1176,19 @@
             ctx.lineTo(pad + w, pad + h);
             ctx.stroke();
 
-            // Linia progresu
-            ctx.strokeStyle = '#8b5cf6';
+            const points = values.map((v, i) => ({
+                x: labels.length === 1 ? pad + w / 2 : pad + (i / (labels.length - 1)) * w,
+                y: pad + h - ((v - minV) / range) * h,
+                v,
+                label: labels[i]
+            }));
+
+            ctx.strokeStyle = lineColor;
             ctx.lineWidth = 4;
             ctx.beginPath();
-
-            const points = values.map((v, i) => {
-                const x = labels.length === 1 ? pad + w / 2 : pad + (i / (labels.length - 1)) * w;
-                const y = pad + h - ((v - minV) / range) * h;
-                return { x, y, v, label: labels[i] };
-            });
-
-            points.forEach((p, i) => {
-                if (i === 0) ctx.moveTo(p.x, p.y);
-                else ctx.lineTo(p.x, p.y);
-            });
+            points.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
             ctx.stroke();
 
-            // Punkty i wartości
             points.forEach(p => {
                 ctx.fillStyle = '#10b981';
                 ctx.beginPath();
@@ -805,24 +1196,139 @@
                 ctx.fill();
 
                 ctx.fillStyle = '#f3f4f6';
-                ctx.font = 'bold 18px sans-serif';
+                ctx.font = 'bold 17px sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText(`${p.v}kg`, p.x, p.y - 12);
+                ctx.fillText(`${p.v}${unit}`, p.x, p.y - 12);
 
                 ctx.fillStyle = '#9ca3af';
                 ctx.font = '14px sans-serif';
-                ctx.fillText(p.label.slice(0, 5), p.x, pad + h + 22);
+                ctx.fillText(p.label, p.x, pad + h + 22);
             });
         }
 
-        // Eksport i import do pliku
+        // --- SYLWETKA I KALENDARZ AKTYWNOŚCI ---
+        function addBodyMeasurement() {
+            const weight = parseFloat(document.getElementById('body-weight').value);
+            const waist = parseFloat(document.getElementById('body-waist').value) || null;
+            const chest = parseFloat(document.getElementById('body-chest').value) || null;
+            const arm = parseFloat(document.getElementById('body-arm').value) || null;
+            const thigh = parseFloat(document.getElementById('body-thigh').value) || null;
+
+            if (!weight && !waist && !chest && !arm && !thigh) {
+                alert('Wpisz przynajmniej wagę lub jeden z obwodów.');
+                return;
+            }
+
+            bodyLogs.unshift({
+                id: Date.now(),
+                timestamp: Date.now(),
+                day: getTodayPL(),
+                weight: weight || null,
+                waist,
+                chest,
+                arm,
+                thigh
+            });
+
+            ['body-weight', 'body-waist', 'body-chest', 'body-arm', 'body-thigh'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            saveAll();
+        }
+
+        function deleteBodyLog(id) {
+            if (confirm('Usunąć ten pomiar?')) {
+                bodyLogs = bodyLogs.filter(b => b.id !== id);
+                saveAll();
+            }
+        }
+
+        function renderBodySection() {
+            // Siatka aktywności (84 dni)
+            const heatmap = document.getElementById('activity-heatmap');
+            const setsPerDay = {};
+            logs.forEach(l => {
+                const key = l.isoDay || '';
+                if (key) setsPerDay[key] = (setsPerDay[key] || 0) + 1;
+            });
+
+            const today = new Date();
+            const currentMonthPrefix = getDateKey(today).slice(0, 7);
+            const monthWorkoutDays = new Set(
+                logs.filter(l => (l.isoDay || '').startsWith(currentMonthPrefix)).map(l => l.isoDay)
+            );
+            document.getElementById('month-workouts-pill').textContent = `Ten miesiąc: ${monthWorkoutDays.size} dni`;
+
+            let cellsHtml = '';
+            for (let i = 83; i >= 0; i--) {
+                const d = new Date(today);
+                d.setDate(today.getDate() - i);
+                const key = getDateKey(d);
+                const count = setsPerDay[key] || 0;
+                const lvl = count >= 10 ? 'lvl-2' : (count > 0 ? 'lvl-1' : '');
+                const isToday = i === 0 ? 'today' : '';
+                cellsHtml += `<div class="heat-cell ${lvl} ${isToday}" title="${key}: ${count} serii"></div>`;
+            }
+            heatmap.innerHTML = cellsHtml;
+
+            // Przypomnienie o pomiarze co 7 dni
+            const reminder = document.getElementById('weight-reminder');
+            if (bodyLogs.length === 0) {
+                reminder.style.display = 'block';
+            } else {
+                const daysSince = (Date.now() - bodyLogs[0].timestamp) / (1000 * 60 * 60 * 24);
+                reminder.style.display = daysSince >= 7 ? 'block' : 'none';
+            }
+
+            // Wykres wagi ciała
+            const weightEntries = bodyLogs.filter(b => b.weight).slice().reverse();
+            const bodyCanvas = document.getElementById('body-chart');
+            if (weightEntries.length > 0) {
+                drawLineChart(
+                    bodyCanvas,
+                    weightEntries.map(w => w.day.slice(0, 5)),
+                    weightEntries.map(w => w.weight),
+                    'kg'
+                );
+            } else {
+                const ctx = bodyCanvas.getContext('2d');
+                ctx.clearRect(0, 0, bodyCanvas.width, bodyCanvas.height);
+                ctx.fillStyle = '#9ca3af';
+                ctx.font = '19px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Dodaj pomiar wagi, aby zobaczyć wykres', bodyCanvas.width / 2, bodyCanvas.height / 2);
+            }
+
+            // Lista pomiarów
+            const container = document.getElementById('body-logs-container');
+            container.innerHTML = bodyLogs.map(b => {
+                const parts = [];
+                if (b.weight) parts.push(`Waga: <strong>${b.weight} kg</strong>`);
+                if (b.waist) parts.push(`Pas: ${b.waist} cm`);
+                if (b.chest) parts.push(`Klatka: ${b.chest} cm`);
+                if (b.arm) parts.push(`Ramię: ${b.arm} cm`);
+                if (b.thigh) parts.push(`Udo: ${b.thigh} cm`);
+
+                return `
+                    <div class="log-item">
+                        <div>
+                            <div class="log-meta">${b.day}</div>
+                            <div style="font-size: 0.88rem; margin-top: 2px;">${parts.join(' • ')}</div>
+                        </div>
+                        <button class="danger-icon" onclick="deleteBodyLog(${b.id})">Usuń</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- KOPIA ZAPASOWA ---
         function downloadBackup() {
-            const payload = { logs, plans, exportedAt: new Date().toISOString() };
+            const payload = { version: 3, logs, plans, bodyLogs, theme: savedTheme, exportedAt: new Date().toISOString() };
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `progres-hub-kopia-${getTodayStr().replace(/\./g, '-')}.json`;
+            a.download = `progres-hub-v3-${getDateKey()}.json`;
             a.click();
             URL.revokeObjectURL(url);
         }
@@ -835,22 +1341,48 @@
                 try {
                     const data = JSON.parse(e.target.result);
                     if (Array.isArray(data)) {
-                        logs = data; // kompatybilność ze starszą wersją
-                    } else if (data.logs) {
-                        logs = data.logs;
+                        logs = data;
+                    } else {
+                        if (data.logs) logs = data.logs;
                         if (data.plans) plans = data.plans;
+                        if (data.bodyLogs) bodyLogs = data.bodyLogs;
+                        if (data.theme) setTheme(data.theme);
                     }
                     saveAll();
-                    alert('Kopia zapasowa wczytana pomyślnie!');
+                    alert('Kopia zapasowa przywrócona pomyślnie!');
                 } catch (err) {
-                    alert('Nie udało się odczytać pliku kopii zapasowej.');
+                    alert('Błąd odczytu pliku kopii zapasowej.');
                 }
             };
             reader.readAsText(file);
         }
 
-        // Start
-        refreshUI();
+        // --- TRYB OFFLINE (INLINE SERVICE WORKER) ---
+        if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+            const swCode = `
+                const CACHE_NAME = 'progreshub-v3';
+                self.addEventListener('install', e => {
+                    e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(['./'])));
+                    self.skipWaiting();
+                });
+                self.addEventListener('fetch', e => {
+                    e.respondWith(
+                        fetch(e.request).then(res => {
+                            const copy = res.clone();
+                            caches.open(CACHE_NAME).then(c => c.put(e.request, copy));
+                            return res;
+                        }).catch(() => caches.match(e.request))
+                    );
+                });
+            `;
+            const blob = new Blob([swCode], { type: 'application/javascript' });
+            navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+        }
+
+        // --- START ---
+        setTheme(savedTheme);
+        refreshUI(true);
+        setInterval(updateSessionClock, 30000);
     </script>
 </body>
 </html>
