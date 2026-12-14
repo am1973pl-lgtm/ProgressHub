@@ -1443,4 +1443,195 @@
             points.forEach(p => {
                 ctx.fillStyle = '#10b981';
                 ctx.beginPath();
-                ctx.arc(p.x,
+                ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#f3f4f6';
+                ctx.font = 'bold 17px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(`${p.v}${unit}`, p.x, p.y - 12);
+
+                ctx.fillStyle = '#9ca3af';
+                ctx.font = '14px sans-serif';
+                ctx.fillText(p.label, p.x, pad + h + 22);
+            });
+        }
+
+        // --- SYLWETKA I KALENDARZ AKTYWNOŚCI ---
+        function addBodyMeasurement() {
+            const weight = parseFloat(document.getElementById('body-weight').value);
+            const waist = parseFloat(document.getElementById('body-waist').value) || null;
+            const chest = parseFloat(document.getElementById('body-chest').value) || null;
+            const arm = parseFloat(document.getElementById('body-arm').value) || null;
+            const thigh = parseFloat(document.getElementById('body-thigh').value) || null;
+
+            if (!weight && !waist && !chest && !arm && !thigh) {
+                alert('Wpisz przynajmniej wagę lub jeden z obwodów.');
+                return;
+            }
+
+            bodyLogs.unshift({
+                id: Date.now(),
+                timestamp: Date.now(),
+                day: getTodayPL(),
+                weight: weight || null,
+                waist,
+                chest,
+                arm,
+                thigh
+            });
+
+            ['body-weight', 'body-waist', 'body-chest', 'body-arm', 'body-thigh'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            saveAll();
+        }
+
+        function deleteBodyLog(id) {
+            if (confirm('Usunąć ten pomiar?')) {
+                bodyLogs = bodyLogs.filter(b => b.id !== id);
+                saveAll();
+            }
+        }
+
+        function renderBodySection() {
+            const heatmap = document.getElementById('activity-heatmap');
+            const setsPerDay = {};
+            logs.forEach(l => {
+                const key = l.isoDay || '';
+                if (key) setsPerDay[key] = (setsPerDay[key] || 0) + 1;
+            });
+
+            const today = new Date();
+            const currentMonthPrefix = getDateKey(today).slice(0, 7);
+            const monthWorkoutDays = new Set(
+                logs.filter(l => (l.isoDay || '').startsWith(currentMonthPrefix)).map(l => l.isoDay)
+            );
+            document.getElementById('month-workouts-pill').textContent = `Ten miesiąc: ${monthWorkoutDays.size} dni`;
+
+            let cellsHtml = '';
+            for (let i = 83; i >= 0; i--) {
+                const d = new Date(today);
+                d.setDate(today.getDate() - i);
+                const key = getDateKey(d);
+                const count = setsPerDay[key] || 0;
+                const lvl = count >= 10 ? 'lvl-2' : (count > 0 ? 'lvl-1' : '');
+                const isToday = i === 0 ? 'today' : '';
+                cellsHtml += `<div class="heat-cell ${lvl} ${isToday}" title="${key}: ${count} serii"></div>`;
+            }
+            heatmap.innerHTML = cellsHtml;
+
+            const reminder = document.getElementById('weight-reminder');
+            if (bodyLogs.length === 0) {
+                reminder.style.display = 'block';
+            } else {
+                const daysSince = (Date.now() - bodyLogs[0].timestamp) / (1000 * 60 * 60 * 24);
+                reminder.style.display = daysSince >= 7 ? 'block' : 'none';
+            }
+
+            const weightEntries = bodyLogs.filter(b => b.weight).slice().reverse();
+            const bodyCanvas = document.getElementById('body-chart');
+            if (weightEntries.length > 0) {
+                drawLineChart(
+                    bodyCanvas,
+                    weightEntries.map(w => w.day.slice(0, 5)),
+                    weightEntries.map(w => w.weight),
+                    'kg'
+                );
+            } else {
+                const ctx = bodyCanvas.getContext('2d');
+                ctx.clearRect(0, 0, bodyCanvas.width, bodyCanvas.height);
+                ctx.fillStyle = '#9ca3af';
+                ctx.font = '19px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Dodaj pomiar wagi, aby zobaczyć wykres', bodyCanvas.width / 2, bodyCanvas.height / 2);
+            }
+
+            const container = document.getElementById('body-logs-container');
+            container.innerHTML = bodyLogs.map(b => {
+                const parts = [];
+                if (b.weight) parts.push(`Waga: <strong>${b.weight} kg</strong>`);
+                if (b.waist) parts.push(`Pas: ${b.waist} cm`);
+                if (b.chest) parts.push(`Klatka: ${b.chest} cm`);
+                if (b.arm) parts.push(`Ramię: ${b.arm} cm`);
+                if (b.thigh) parts.push(`Udo: ${b.thigh} cm`);
+
+                return `
+                    <div class="log-item">
+                        <div>
+                            <div class="log-meta">${b.day}</div>
+                            <div style="font-size: 0.88rem; margin-top: 2px;">${parts.join(' • ')}</div>
+                        </div>
+                        <button class="danger-icon" onclick="deleteBodyLog(${b.id})">Usuń</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- KOPIA ZAPASOWA ---
+        function downloadBackup() {
+            const payload = { version: 3.3, logs, plans, bodyLogs, theme: savedTheme, bgPreset: savedBgPreset, exportedAt: new Date().toISOString() };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `progress-hub-v3-${getDateKey()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function uploadBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (Array.isArray(data)) {
+                        logs = data;
+                    } else {
+                        if (data.logs) logs = data.logs;
+                        if (data.plans) plans = data.plans;
+                        if (data.bodyLogs) bodyLogs = data.bodyLogs;
+                        if (data.theme) setTheme(data.theme);
+                        if (data.bgPreset) setBackgroundPreset(data.bgPreset);
+                    }
+                    saveAll();
+                    alert('Kopia zapasowa przywrócona pomyślnie!');
+                } catch (err) {
+                    alert('Błąd odczytu pliku kopii zapasowej.');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // --- TRYB OFFLINE (INLINE SERVICE WORKER) ---
+        if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+            const swCode = `
+                const CACHE_NAME = 'progresshub-v3-3';
+                self.addEventListener('install', e => {
+                    e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(['./'])));
+                    self.skipWaiting();
+                });
+                self.addEventListener('fetch', e => {
+                    e.respondWith(
+                        fetch(e.request).then(res => {
+                            const copy = res.clone();
+                            caches.open(CACHE_NAME).then(c => c.put(e.request, copy));
+                            return res;
+                        }).catch(() => caches.match(e.request))
+                    );
+                });
+            `;
+            const blob = new Blob([swCode], { type: 'application/javascript' });
+            navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+        }
+
+        // --- START ---
+        setTheme(savedTheme);
+        applyBackgroundStyle();
+        refreshUI(true);
+        setInterval(updateSessionClock, 30000);
+    </script>
+</body>
+</html>
