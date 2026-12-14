@@ -6,7 +6,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#090a0d">
-    <title>ProgresHub v3.1 — Dziennik Treningowy</title>
+    <title>ProgresHub v3.2 — Dziennik Treningowy</title>
     <style>
         :root, [data-theme="violet"] {
             --primary: #8b5cf6;
@@ -31,15 +31,18 @@
 
         :root {
             --bg: #090a0d;
-            --card: #12151c;
-            --card-alt: #1a1e28;
-            --card-elevated: #222734;
+            --card: rgba(18, 21, 28, 0.84);
+            --card-alt: rgba(26, 30, 40, 0.88);
+            --card-elevated: rgba(34, 39, 52, 0.92);
             --secondary: #10b981;
             --gold: #fbbf24;
             --text: #f3f4f6;
             --text-muted: #9ca3af;
             --danger: #ef4444;
-            --border: #262b38;
+            --border: rgba(255, 255, 255, 0.1);
+            --bg-image: none;
+            --bg-size: auto;
+            --bg-position: center;
         }
 
         * {
@@ -50,11 +53,16 @@
 
         body {
             background-color: var(--bg);
+            background-image: var(--bg-image);
+            background-size: var(--bg-size);
+            background-position: var(--bg-position);
+            background-attachment: fixed;
             color: var(--text);
             margin: 0;
             padding: 14px;
             padding-bottom: 96px;
             line-height: 1.4;
+            min-height: 100vh;
         }
 
         .num { font-variant-numeric: tabular-nums; }
@@ -94,6 +102,8 @@
         }
         .pill {
             background: var(--card);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
             border: 1px solid var(--border);
             padding: 5px 9px;
             border-radius: 20px;
@@ -106,6 +116,8 @@
         /* Pasek timera przerw */
         .timer-bar {
             background: linear-gradient(180deg, var(--card-alt), var(--card));
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             border: 1px solid var(--border);
             border-radius: 14px;
             padding: 10px 14px;
@@ -142,6 +154,8 @@
         /* Karty */
         .card {
             background: var(--card);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             border: 1px solid var(--border);
             padding: 16px;
             border-radius: 16px;
@@ -319,7 +333,7 @@
         }
         .log-item {
             padding: 11px 0;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -404,8 +418,8 @@
             display: none;
         }
 
-        /* Przełącznik motywów */
-        .theme-dots { display: flex; gap: 10px; margin-top: 6px; }
+        /* Wybór motywu i tła graficznego */
+        .theme-dots { display: flex; gap: 10px; margin-top: 6px; margin-bottom: 12px; }
         .theme-dot {
             width: 34px;
             height: 34px;
@@ -415,14 +429,39 @@
         }
         .theme-dot.active { border-color: #fff; transform: scale(1.1); }
 
+        .bg-presets {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 6px;
+            margin-bottom: 10px;
+        }
+        .bg-preset-btn {
+            background: var(--card-alt);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 10px;
+            padding: 9px 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+        }
+        .bg-preset-btn.active {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+            color: #fff;
+        }
+
         /* Dolna nawigacja */
         .bottom-nav {
             position: fixed;
             bottom: 0;
             left: 0;
             right: 0;
-            background: rgba(18, 21, 28, 0.96);
-            backdrop-filter: blur(10px);
+            background: rgba(18, 21, 28, 0.94);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
             border-top: 1px solid var(--border);
             display: flex;
             justify-content: space-around;
@@ -495,7 +534,6 @@
                 <span style="font-size: 0.78rem; color: var(--text-muted);" id="today-weekday-label"></span>
             </div>
 
-            <!-- Wybór planu i kafelki ćwiczeń -->
             <select id="active-plan-select" onchange="renderPlanChips()" style="margin-bottom: 8px; padding: 9px 12px; font-size: 0.88rem;">
                 <option value="">-- Wybierz plan treningowy --</option>
             </select>
@@ -527,7 +565,6 @@
                 <div class="suggestion-chips" id="muscle-suggestions"></div>
             </div>
 
-            <!-- Podpowiedź ostatniego wyniku i cel progresji -->
             <div class="perf-box" id="last-perf-box"></div>
 
             <div class="row">
@@ -714,6 +751,18 @@
                 <div class="theme-dot" style="background: #f59e0b;" data-t="amber" onclick="setTheme('amber')"></div>
                 <div class="theme-dot" style="background: #06b6d4;" data-t="cyan" onclick="setTheme('cyan')"></div>
             </div>
+
+            <label>Tło graficzne pod oknami</label>
+            <div class="bg-presets" id="bg-presets">
+                <button type="button" class="bg-preset-btn" data-bg="none" onclick="setBackgroundPreset('none')">Ciemne</button>
+                <button type="button" class="bg-preset-btn" data-bg="carbon" onclick="setBackgroundPreset('carbon')">Karbon</button>
+                <button type="button" class="bg-preset-btn" data-bg="grid" onclick="setBackgroundPreset('grid')">Siatka</button>
+                <button type="button" class="bg-preset-btn" data-bg="hex" onclick="setBackgroundPreset('hex')">Heksagony</button>
+                <button type="button" class="bg-preset-btn" data-bg="glow" onclick="setBackgroundPreset('glow')">Poświata</button>
+                <button type="button" class="bg-preset-btn" data-bg="custom" onclick="document.getElementById('bg-image-input').click()">Własne foto</button>
+            </div>
+            <input type="file" id="bg-image-input" accept="image/*" style="display: none;" onchange="uploadCustomBackground(event)">
+            <button type="button" class="secondary" id="clear-custom-bg-btn" style="display: none;" onclick="clearCustomBackground()">🗑 Usuń własne zdjęcie z tła</button>
         </div>
 
         <div class="card">
@@ -753,6 +802,8 @@
         ];
         let bodyLogs = JSON.parse(localStorage.getItem('gym_body_logs')) || [];
         let savedTheme = localStorage.getItem('gym_theme') || 'violet';
+        let savedBgPreset = localStorage.getItem('gym_bg_preset') || 'none';
+        let savedCustomBg = localStorage.getItem('gym_custom_bg') || '';
 
         const MUSCLE_EXERCISES = {
             'Klatka': ['Wyciskanie leżąc', 'Wyciskanie hantli skos', 'Rozpiętki na maszynie', 'Dipy na poręczach'],
@@ -769,7 +820,7 @@
         let timerEndTime = null;
         let defaultRestSeconds = 90;
 
-        // --- MOTYW ---
+        // --- MOTYW I TŁO GRAFICZNE ---
         function setTheme(themeName) {
             savedTheme = themeName;
             document.documentElement.setAttribute('data-theme', themeName);
@@ -777,8 +828,89 @@
             document.querySelectorAll('.theme-dot').forEach(d => {
                 d.classList.toggle('active', d.dataset.t === themeName);
             });
+            applyBackgroundStyle();
             renderStatsAndChart();
             renderBodySection();
+        }
+
+        function setBackgroundPreset(preset) {
+            savedBgPreset = preset;
+            localStorage.setItem('gym_bg_preset', preset);
+            applyBackgroundStyle();
+        }
+
+        function uploadCustomBackground(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    localStorage.setItem('gym_custom_bg', e.target.result);
+                    savedCustomBg = e.target.result;
+                    savedBgPreset = 'custom';
+                    localStorage.setItem('gym_bg_preset', 'custom');
+                    applyBackgroundStyle();
+                } catch (err) {
+                    alert('Zdjęcie jest zbyt duże dla pamięci przeglądarki. Wybierz mniejszy plik.');
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearCustomBackground() {
+            savedCustomBg = '';
+            localStorage.removeItem('gym_custom_bg');
+            savedBgPreset = 'none';
+            localStorage.setItem('gym_bg_preset', 'none');
+            applyBackgroundStyle();
+        }
+
+        function applyBackgroundStyle() {
+            const rootStyle = document.documentElement.style;
+            const clearBtn = document.getElementById('clear-custom-bg-btn');
+            if (clearBtn) {
+                clearBtn.style.display = savedCustomBg ? 'block' : 'none';
+            }
+
+            document.querySelectorAll('.bg-preset-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.bg === savedBgPreset);
+            });
+
+            if (savedBgPreset === 'custom' && savedCustomBg) {
+                rootStyle.setProperty('--bg-image', `linear-gradient(rgba(9, 10, 13, 0.68), rgba(9, 10, 13, 0.84)), url("${savedCustomBg}")`);
+                rootStyle.setProperty('--bg-size', 'cover');
+                rootStyle.setProperty('--bg-position', 'center');
+                return;
+            }
+
+            rootStyle.setProperty('--bg-position', '0 0');
+            if (savedBgPreset === 'carbon') {
+                rootStyle.setProperty('--bg-image', `
+                    radial-gradient(circle at 50% 0%, var(--primary-soft), transparent 65%),
+                    repeating-linear-gradient(45deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 2px, transparent 2px, transparent 8px),
+                    repeating-linear-gradient(-45deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 2px, transparent 2px, transparent 8px)
+                `);
+                rootStyle.setProperty('--bg-size', '100% 100%, 16px 16px, 16px 16px');
+            } else if (savedBgPreset === 'grid') {
+                rootStyle.setProperty('--bg-image', `
+                    linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px),
+                    linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px)
+                `);
+                rootStyle.setProperty('--bg-size', '28px 28px');
+            } else if (savedBgPreset === 'hex') {
+                const hexSvg = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="56" height="48" viewBox="0 0 56 48"><path fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1" d="M14 2h28l12 22-12 22H14L2 24z"/></svg>`);
+                rootStyle.setProperty('--bg-image', `url("data:image/svg+xml,${hexSvg}")`);
+                rootStyle.setProperty('--bg-size', '56px 48px');
+            } else if (savedBgPreset === 'glow') {
+                rootStyle.setProperty('--bg-image', `
+                    radial-gradient(circle at 15% 15%, var(--primary-glow), transparent 45%),
+                    radial-gradient(circle at 85% 75%, rgba(16, 185, 129, 0.16), transparent 50%)
+                `);
+                rootStyle.setProperty('--bg-size', '100% 100%');
+            } else {
+                rootStyle.setProperty('--bg-image', 'none');
+                rootStyle.setProperty('--bg-size', 'auto');
+            }
         }
 
         // --- DATY I CZAS SESJI ---
@@ -920,8 +1052,7 @@
         }
 
         function applySuggestedExercise(exName) {
-            const exInput = document.getElementById('exercise');
-            exInput.value = exName;
+            document.getElementById('exercise').value = exName;
             document.getElementById('weight').value = '';
             onExerciseChange();
             renderPlanChips();
@@ -1258,7 +1389,7 @@
             const range = (maxV - minV) || 1;
             const lineColor = getPrimaryColor();
 
-            ctx.strokeStyle = '#262b38';
+            ctx.strokeStyle = 'rgba(255,255,255,0.12)';
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(pad, pad);
@@ -1409,7 +1540,7 @@
 
         // --- KOPIA ZAPASOWA ---
         function downloadBackup() {
-            const payload = { version: 3.1, logs, plans, bodyLogs, theme: savedTheme, exportedAt: new Date().toISOString() };
+            const payload = { version: 3.2, logs, plans, bodyLogs, theme: savedTheme, bgPreset: savedBgPreset, exportedAt: new Date().toISOString() };
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -1433,6 +1564,7 @@
                         if (data.plans) plans = data.plans;
                         if (data.bodyLogs) bodyLogs = data.bodyLogs;
                         if (data.theme) setTheme(data.theme);
+                        if (data.bgPreset) setBackgroundPreset(data.bgPreset);
                     }
                     saveAll();
                     alert('Kopia zapasowa przywrócona pomyślnie!');
@@ -1446,7 +1578,7 @@
         // --- TRYB OFFLINE (INLINE SERVICE WORKER) ---
         if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
             const swCode = `
-                const CACHE_NAME = 'progreshub-v3-1';
+                const CACHE_NAME = 'progreshub-v3-2';
                 self.addEventListener('install', e => {
                     e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(['./'])));
                     self.skipWaiting();
@@ -1467,6 +1599,7 @@
 
         // --- START ---
         setTheme(savedTheme);
+        applyBackgroundStyle();
         refreshUI(true);
         setInterval(updateSessionClock, 30000);
     </script>
