@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Dziennik Treningowy</title>
+    <style>
+        :root {
+            --bg: #121212;
+            --card: #1e1e1e;
+            --primary: #bb86fc;
+            --secondary: #03dac6;
+            --text: #ffffff;
+            --text-muted: #a0a0a0;
+            --danger: #cf6679;
+        }
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 16px;
+            padding-bottom: 80px;
+        }
+        h1, h2 { margin-top: 0; font-size: 1.4rem; }
+        .card {
+            background: var(--card);
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 4px; }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            border: 1px solid #333;
+            background: #2c2c2c;
+            color: var(--text);
+            font-size: 1rem;
+        }
+        .row { display: flex; gap: 10px; }
+        .row > div { flex: 1; }
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            background: var(--primary);
+            color: #000;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        button:active { opacity: 0.8; }
+        button.secondary { background: #333; color: var(--text); margin-top: 8px; }
+        button.danger { background: transparent; color: var(--danger); padding: 6px; width: auto; font-size: 0.85rem; }
+        .log-item {
+            border-bottom: 1px solid #333;
+            padding: 12px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .log-item:last-child { border-bottom: none; }
+        .log-title { font-weight: bold; font-size: 1.05rem; color: var(--secondary); }
+        .log-details { font-size: 0.9rem; margin-top: 4px; }
+        .log-date { font-size: 0.75rem; color: var(--text-muted); }
+        .filter-bar { margin-bottom: 12px; }
+    </style>
+</head>
+<body>
+
+    <h1>🏋️ Dziennik Treningowy</h1>
+
+    <!-- Formularz dodawania serii -->
+    <div class="card">
+        <label for="exercise">Ćwiczenie</label>
+        <input type="text" id="exercise" list="exercise-list" placeholder="np. Wyciskanie leżąc" required>
+        <datalist id="exercise-list"></datalist>
+
+        <div class="row">
+            <div>
+                <label for="weight">Ciężar (kg)</label>
+                <input type="number" id="weight" step="0.5" placeholder="80" inputmode="decimal">
+            </div>
+            <div>
+                <label for="reps">Powtórzenia</label>
+                <input type="number" id="reps" placeholder="10" inputmode="numeric">
+            </div>
+        </div>
+
+        <button onclick="addSet()">+ Zapisz serię</button>
+    </div>
+
+    <!-- Historia -->
+    <div class="card">
+        <h2>Historia treningów</h2>
+        <div class="filter-bar">
+            <select id="filter-exercise" onchange="renderLogs()">
+                <option value="ALL">Wszystkie ćwiczenia</option>
+            </select>
+        </div>
+        <div id="logs-container"></div>
+    </div>
+
+    <!-- Kopia zapasowa -->
+    <div class="card">
+        <h2>Kopia zapasowa danych</h2>
+        <p style="font-size: 0.85rem; color: var(--text-muted);">Dane są zapisane tylko na tym telefonie. Zrób kopię, aby ich nie stracić.</p>
+        <button class="secondary" onclick="exportData()">📋 Kopiuj dane do schowka (JSON)</button>
+        <button class="secondary" onclick="importData()">📥 Wklej dane ze schowka</button>
+    </div>
+
+    <script>
+        let logs = JSON.parse(localStorage.getItem('gym_logs')) || [];
+
+        function saveLogs() {
+            localStorage.setItem('gym_logs', JSON.stringify(logs));
+            updateExerciseLists();
+            renderLogs();
+        }
+
+        function addSet() {
+            const exerciseInput = document.getElementById('exercise');
+            const weightInput = document.getElementById('weight');
+            const repsInput = document.getElementById('reps');
+
+            const exercise = exerciseInput.value.trim();
+            const weight = parseFloat(weightInput.value) || 0;
+            const reps = parseInt(repsInput.value);
+
+            if (!exercise || !reps) {
+                alert('Wpisz nazwę ćwiczenia oraz liczbę powtórzeń!');
+                return;
+            }
+
+            const newEntry = {
+                id: Date.now(),
+                date: new Date().toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+                exercise: exercise,
+                weight: weight,
+                reps: reps
+            };
+
+            logs.unshift(newEntry); // Dodaj na początek listy
+            repsInput.value = ''; // Wyczyść tylko powtórzenia, ciężar i ćwiczenie często zostają takie same w kolejnej serii
+            saveLogs();
+        }
+
+        function deleteLog(id) {
+            if (confirm('Usunąć ten wpis?')) {
+                logs = logs.filter(log => log.id !== id);
+                saveLogs();
+            }
+        }
+
+        function updateExerciseLists() {
+            const uniqueExercises = [...new Set(logs.map(log => log.exercise))].sort();
+            
+            // Podpowiedzi w inpucie
+            const datalist = document.getElementById('exercise-list');
+            datalist.innerHTML = uniqueExercises.map(ex => `<option value="${ex}">`).join('');
+
+            // Filtr historii
+            const filterSelect = document.getElementById('filter-exercise');
+            const currentFilter = filterSelect.value;
+            filterSelect.innerHTML = '<option value="ALL">Wszystkie ćwiczenia</option>' + 
+                uniqueExercises.map(ex => `<option value="${ex}">${ex}</option>`).join('');
+            filterSelect.value = uniqueExercises.includes(currentFilter) ? currentFilter : 'ALL';
+        }
+
+        function renderLogs() {
+            const container = document.getElementById('logs-container');
+            const filter = document.getElementById('filter-exercise').value;
+
+            const filteredLogs = filter === 'ALL' ? logs : logs.filter(l => l.exercise === filter);
+
+            if (filteredLogs.length === 0) {
+                container.innerHTML = '<p style="color: var(--text-muted); text-align: center;">Brak zapisanych serii.</p>';
+                return;
+            }
+
+            container.innerHTML = filteredLogs.map(log => `
+                <div class="log-item">
+                    <div>
+                        <div class="log-title">${log.exercise}</div>
+                        <div class="log-details"><strong>${log.weight} kg</strong> × ${log.reps} powt.</div>
+                        <div class="log-date">${log.date}</div>
+                    </div>
+                    <button class="danger" onclick="deleteLog(${log.id})">Usuń</button>
+                </div>
+            `).join('');
+        }
+
+        function exportData() {
+            const dataStr = JSON.stringify(logs);
+            navigator.clipboard.writeText(dataStr).then(() => {
+                alert('Skopiowano bazę treningów do schowka! Zapisz ją np. w notatniku.');
+            });
+        }
+
+        function importData() {
+            const dataStr = prompt('Wklej skopiowany wcześniej kod JSON:');
+            if (dataStr) {
+                try {
+                    const parsed = JSON.parse(dataStr);
+                    if (Array.isArray(parsed)) {
+                        logs = parsed;
+                        saveLogs();
+                        alert('Dane zaimportowane pomyślnie!');
+                    }
+                } catch (e) {
+                    alert('Błędny format danych!');
+                }
+            }
+        }
+
+        // Start aplikacji
+        updateExerciseLists();
+        renderLogs();
+    </script>
+</body>
+</html>
