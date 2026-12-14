@@ -6,7 +6,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#090a0d">
-    <title>ProgresHub v3 — Dziennik Treningowy</title>
+    <title>ProgresHub v3.1 — Dziennik Treningowy</title>
     <style>
         :root, [data-theme="violet"] {
             --primary: #8b5cf6;
@@ -170,6 +170,40 @@
 
         .row { display: flex; gap: 10px; }
         .row > div { flex: 1; }
+
+        /* Podpowiedzi ćwiczeń dla wybranej partii */
+        .muscle-suggestions-wrap {
+            margin-top: -2px;
+            margin-bottom: 12px;
+        }
+        .muscle-suggestions-label {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+        .suggestion-chips {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+        .suggestion-chip {
+            background: var(--card-alt);
+            border: 1px dashed var(--border);
+            color: var(--text-muted);
+            padding: 5px 10px;
+            border-radius: 14px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .suggestion-chip:active {
+            border-style: solid;
+            border-color: var(--primary);
+            color: var(--text);
+            background: var(--primary-soft);
+        }
 
         /* Szybkie przyciski +/- */
         .stepper-grid {
@@ -475,7 +509,7 @@
                 </div>
                 <div style="flex: 1;">
                     <label for="category">Partia</label>
-                    <select id="category">
+                    <select id="category" onchange="onCategoryChange()">
                         <option value="Klatka">Klatka</option>
                         <option value="Plecy">Plecy</option>
                         <option value="Nogi">Nogi</option>
@@ -485,6 +519,12 @@
                         <option value="Cardio">Cardio</option>
                     </select>
                 </div>
+            </div>
+
+            <!-- Opcjonalne podpowiedzi ćwiczeń dla wybranej partii -->
+            <div class="muscle-suggestions-wrap" id="muscle-suggestions-wrap">
+                <div class="muscle-suggestions-label">Podpowiedzi dla partii (opcjonalnie — kliknij lub wpisz własne):</div>
+                <div class="suggestion-chips" id="muscle-suggestions"></div>
             </div>
 
             <!-- Podpowiedź ostatniego wyniku i cel progresji -->
@@ -714,6 +754,16 @@
         let bodyLogs = JSON.parse(localStorage.getItem('gym_body_logs')) || [];
         let savedTheme = localStorage.getItem('gym_theme') || 'violet';
 
+        const MUSCLE_EXERCISES = {
+            'Klatka': ['Wyciskanie leżąc', 'Wyciskanie hantli skos', 'Rozpiętki na maszynie', 'Dipy na poręczach'],
+            'Plecy': ['Wiosłowanie sztangą', 'Ściąganie drążka wyciągu', 'Podciąganie na drążku', 'Martwy ciąg'],
+            'Nogi': ['Przysiad ze sztangą', 'Wypychanie na suwnicy', 'Uginanie nóg leżąc', 'Wspięcia na palce'],
+            'Barki': ['Wyciskanie żołnierskie', 'Wznosy hantli bokiem', 'Odwrotne rozpiętki', 'Szrugsy'],
+            'Ręce': ['Uginanie ramion ze sztangą', 'Uginanie hantli z supinacją', 'Wyprosty na wyciągu', 'Wyciskanie francuskie'],
+            'Brzuch': ['Allahy na wyciągu', 'Unoszenie nóg w zwisie', 'Plank'],
+            'Cardio': ['Bieżnia', 'Rower stacjonarny', 'Wioślarz', 'Schody']
+        };
+
         const WEEKDAYS = ['Niedziela', 'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota'];
         let timerInterval = null;
         let timerEndTime = null;
@@ -840,6 +890,43 @@
             } catch (e) {}
         }
 
+        // --- PODPOWIEDZI ĆWICZEŃ DLA WYBRANEJ PARTII ---
+        function renderMuscleSuggestions() {
+            const cat = document.getElementById('category').value;
+            const wrap = document.getElementById('muscle-suggestions-wrap');
+            const container = document.getElementById('muscle-suggestions');
+
+            const userCatExercises = [...new Set(
+                logs.filter(l => l.category === cat).map(l => l.exercise)
+            )];
+            const baseCatExercises = MUSCLE_EXERCISES[cat] || [];
+            const combined = [...userCatExercises, ...baseCatExercises.filter(
+                ex => !userCatExercises.some(u => u.toLowerCase() === ex.toLowerCase())
+            )];
+
+            if (combined.length === 0) {
+                wrap.style.display = 'none';
+                return;
+            }
+
+            wrap.style.display = 'block';
+            container.innerHTML = combined.map(ex =>
+                `<div class="suggestion-chip" onclick="applySuggestedExercise('${ex.replace(/'/g, "\\'")}')">+ ${ex}</div>`
+            ).join('');
+        }
+
+        function onCategoryChange() {
+            renderMuscleSuggestions();
+        }
+
+        function applySuggestedExercise(exName) {
+            const exInput = document.getElementById('exercise');
+            exInput.value = exName;
+            document.getElementById('weight').value = '';
+            onExerciseChange();
+            renderPlanChips();
+        }
+
         // --- DODAWANIE SERII I WYKRYWANIE PR ---
         function addSet() {
             const exercise = document.getElementById('exercise').value.trim();
@@ -853,7 +940,6 @@
                 return;
             }
 
-            // Sprawdzenie, czy to nowy rekord (PR) dla tego ćwiczenia
             const prevLogs = logs.filter(l => l.exercise.toLowerCase() === exercise.toLowerCase());
             const prevMaxWeight = prevLogs.length ? Math.max(...prevLogs.map(l => l.weight)) : 0;
             const isPR = weight > 0 && prevLogs.length > 0 && weight > prevMaxWeight;
@@ -907,7 +993,10 @@
 
             const match = logs.find(l => l.exercise.toLowerCase() === val);
             if (match) {
-                if (match.category) document.getElementById('category').value = match.category;
+                if (match.category) {
+                    document.getElementById('category').value = match.category;
+                    renderMuscleSuggestions();
+                }
                 if (!document.getElementById('weight').value) document.getElementById('weight').value = match.weight;
 
                 const nextTarget = match.reps >= 12
@@ -1051,6 +1140,7 @@
                 : '<option value="">Brak danych</option>';
             if (uniqueEx.includes(prevStats)) statsEx.value = prevStats;
 
+            renderMuscleSuggestions();
             renderPlansUI(isInitial);
             renderFullHistory();
             renderStatsAndChart();
@@ -1244,7 +1334,6 @@
         }
 
         function renderBodySection() {
-            // Siatka aktywności (84 dni)
             const heatmap = document.getElementById('activity-heatmap');
             const setsPerDay = {};
             logs.forEach(l => {
@@ -1271,7 +1360,6 @@
             }
             heatmap.innerHTML = cellsHtml;
 
-            // Przypomnienie o pomiarze co 7 dni
             const reminder = document.getElementById('weight-reminder');
             if (bodyLogs.length === 0) {
                 reminder.style.display = 'block';
@@ -1280,7 +1368,6 @@
                 reminder.style.display = daysSince >= 7 ? 'block' : 'none';
             }
 
-            // Wykres wagi ciała
             const weightEntries = bodyLogs.filter(b => b.weight).slice().reverse();
             const bodyCanvas = document.getElementById('body-chart');
             if (weightEntries.length > 0) {
@@ -1299,7 +1386,6 @@
                 ctx.fillText('Dodaj pomiar wagi, aby zobaczyć wykres', bodyCanvas.width / 2, bodyCanvas.height / 2);
             }
 
-            // Lista pomiarów
             const container = document.getElementById('body-logs-container');
             container.innerHTML = bodyLogs.map(b => {
                 const parts = [];
@@ -1323,7 +1409,7 @@
 
         // --- KOPIA ZAPASOWA ---
         function downloadBackup() {
-            const payload = { version: 3, logs, plans, bodyLogs, theme: savedTheme, exportedAt: new Date().toISOString() };
+            const payload = { version: 3.1, logs, plans, bodyLogs, theme: savedTheme, exportedAt: new Date().toISOString() };
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -1360,7 +1446,7 @@
         // --- TRYB OFFLINE (INLINE SERVICE WORKER) ---
         if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
             const swCode = `
-                const CACHE_NAME = 'progreshub-v3';
+                const CACHE_NAME = 'progreshub-v3-1';
                 self.addEventListener('install', e => {
                     e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(['./'])));
                     self.skipWaiting();
