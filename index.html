@@ -6,7 +6,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#090a0d">
-    <title>ProgressHub v3.6.0 — Dziennik Treningowy</title>
+    <title>ProgressHub v3.7.1 — Dziennik Treningowy</title>
     <style>
         :root, [data-theme="violet"] {
             --primary: #8b5cf6;
@@ -466,6 +466,82 @@
             color: var(--text-muted);
         }
         .body-summary-box strong { color: var(--text); }
+
+        /* Kalendarz zmian i dni treningowych */
+        .cal-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            text-align: center;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+        .cal-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            margin-bottom: 12px;
+        }
+        .cal-day {
+            min-height: 54px;
+            background: var(--card-alt);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 5px 4px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            font-size: 0.74rem;
+        }
+        .cal-day.empty {
+            background: transparent;
+            border-color: transparent;
+            cursor: default;
+        }
+        .cal-day.selected {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 1px var(--gold);
+        }
+        .cal-day.today-cell {
+            border-color: var(--secondary);
+        }
+        .cal-day-num {
+            font-weight: 800;
+            font-size: 0.78rem;
+        }
+        .cal-tag {
+            font-size: 0.62rem;
+            line-height: 1.15;
+            text-align: center;
+            padding: 2px 3px;
+            border-radius: 5px;
+            width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .cal-tag.shift-s1 { background: rgba(59, 130, 246, 0.24); color: #93c5fd; }
+        .cal-tag.shift-s2 { background: rgba(245, 158, 11, 0.24); color: #fcd34d; }
+        .cal-tag.shift-s3 { background: rgba(139, 92, 246, 0.28); color: #c4b5fd; }
+        .cal-tag.shift-off { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }
+        .cal-tag.workout-plan {
+            background: var(--primary-soft);
+            border: 1px solid var(--primary);
+            color: #fff;
+            font-weight: 700;
+            margin-top: 2px;
+        }
+        .cal-editor-box {
+            background: var(--card-alt);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px;
+            margin-top: 8px;
+        }
 
         /* Grafitowe otoczenie pod grafikami — wyłącznie w pionie (Przód na górze, Tył pod spodem) */
         .body-map-stage {
@@ -964,6 +1040,72 @@
     <div id="tab-body" class="tab-section">
         <div class="card">
             <div class="card-header">
+                <h2 id="shift-cal-month-title">Kalendarz zmian i treningów</h2>
+                <div class="row-actions">
+                    <button type="button" class="mini-btn" onclick="changeShiftMonth(-1)">◀</button>
+                    <button type="button" class="mini-btn" onclick="jumpToCurrentMonth()">Dziś</button>
+                    <button type="button" class="mini-btn" onclick="changeShiftMonth(1)">▶</button>
+                </div>
+            </div>
+
+            <div class="cal-weekdays">
+                <span>Pn</span><span>Wt</span><span>Śr</span><span>Cz</span><span>Pt</span><span>Sb</span><span>Nd</span>
+            </div>
+            <div class="cal-grid num" id="shift-calendar-grid"></div>
+
+            <div class="cal-editor-box">
+                <div class="card-header" style="margin-bottom: 8px;">
+                    <div style="font-size: 0.82rem; font-weight: 800;">
+                        Wybrany dzień: <span id="cal-selected-date-label" style="color: var(--primary);">-</span>
+                    </div>
+                    <button type="button" class="mini-btn" onclick="clearSelectedDaySchedule()">Wyczyść dzień</button>
+                </div>
+                <div class="row">
+                    <div>
+                        <label for="cal-shift-select">Zmiana z grafiku</label>
+                        <select id="cal-shift-select" onchange="saveSelectedDaySchedule(true)">
+                            <option value="">Brak wpisu</option>
+                            <option value="s1">Zmiana 1 (Rano)</option>
+                            <option value="s2">Zmiana 2 (Popołudnie)</option>
+                            <option value="s3">Zmiana 3 (Noc)</option>
+                            <option value="off">Wolne / urlop</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="cal-plan-select">Plan treningowy</label>
+                        <select id="cal-plan-select" onchange="saveSelectedDaySchedule(false)">
+                            <option value="">Brak treningu</option>
+                        </select>
+                    </div>
+                </div>
+                <label class="checkbox-row" style="margin-bottom: 6px;">
+                    <input type="checkbox" id="cal-auto-advance">
+                    <span>Po wyborze zmiany przejdź automatycznie na kolejny dzień</span>
+                </label>
+
+                <h3>Szybki generator cyklu zmian (od wybranego dnia)</h3>
+                <div class="row">
+                    <div>
+                        <label for="cycle-pattern-input">Schemat (np. s1,s1,s2,s2,s3,s3,off,off)</label>
+                        <input type="text" id="cycle-pattern-input" value="s1,s1,s2,s2,s3,s3,off,off" placeholder="s1,s2,s3,off">
+                    </div>
+                    <div style="max-width: 96px;">
+                        <label for="cycle-days-count">Ile dni</label>
+                        <input type="number" id="cycle-days-count" class="num" min="1" max="60" value="16" inputmode="numeric">
+                    </div>
+                </div>
+                <button type="button" class="secondary" onclick="applyShiftCycle()">⚡ Wypełnij cykl zmian w kalendarzu</button>
+
+                <div class="action-row">
+                    <button type="button" class="secondary" onclick="exportScheduleToICS()">📅 Eksportuj grafik (.ics)</button>
+                    <button type="button" class="secondary" onclick="document.getElementById('import-ics-file').click()">📥 Importuj grafik (.ics)</button>
+                </div>
+                <input type="file" id="import-ics-file" accept=".ics,text/calendar" style="display: none;" onchange="importScheduleFromICS(event)">
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
                 <h2>Mapa mięśni (pionowo)</h2>
                 <select id="muscle-window-select" onchange="renderMuscleMap()" style="width: auto; margin: 0; padding: 6px 10px; font-size: 0.78rem;">
                     <option value="30">Ostatnie 30 dni</option>
@@ -1098,7 +1240,7 @@
     <div id="tab-plans" class="tab-section">
         <div class="card">
             <h2>Harmonogram i plany treningowe</h2>
-            <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0;">Przypisz plan do dnia tygodnia, aby automatycznie otwierał się w dniu treningu.</p>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0;">Przypisz plan do dnia tygodnia lub ustaw konkretne daty w kalendarzu zmian w zakładce Sylwetka.</p>
             <div class="row">
                 <div style="flex: 1.5;">
                     <label for="plan-name">Nazwa planu</label>
@@ -1217,6 +1359,20 @@
     <script>
         const APP_ACCESS_PIN = '1234';
 
+        const SHIFT_LABELS = {
+            's1': 'Zmiana 1 (Rano)',
+            's2': 'Zmiana 2 (Popołudnie)',
+            's3': 'Zmiana 3 (Noc)',
+            'off': 'Wolne / urlop'
+        };
+
+        const SHIFT_SHORT = {
+            's1': 'Z1 Rano',
+            's2': 'Z2 Popoł.',
+            's3': 'Z3 Noc',
+            'off': 'Wolne'
+        };
+
         const DEFAULT_MUSCLE_EXERCISES = {
             'Klatka': ['Wyciskanie leżąc', 'Wyciskanie hantli skos', 'Rozpiętki na maszynie', 'Dipy na poręczach'],
             'Plecy': ['Wiosłowanie sztangą', 'Ściąganie drążka wyciągu', 'Podciąganie na drążku', 'Martwy ciąg'],
@@ -1250,6 +1406,7 @@
             { name: 'FBW Start', day: '1', exercises: ['Przysiad ze sztangą', 'Wyciskanie leżąc', 'Wiosłowanie sztangą', 'Wyciskanie żołnierskie'] }
         ];
         let bodyLogs = JSON.parse(localStorage.getItem('gym_body_logs')) || [];
+        let shiftSchedule = JSON.parse(localStorage.getItem('gym_shift_schedule')) || {};
         let muscleExercisesMap = loadCustomSuggestions();
         let userHeightCm = parseFloat(localStorage.getItem('gym_user_height')) || null;
         let savedTheme = localStorage.getItem('gym_theme') || 'violet';
@@ -1259,6 +1416,11 @@
         let selectedMuscle = null;
         let editingSetId = null;
         let editingSuggestion = { cat: null, index: null };
+
+        const nowInit = new Date();
+        let calViewYear = nowInit.getFullYear();
+        let calViewMonth = nowInit.getMonth();
+        let selectedCalDate = getDateKey(nowInit);
 
         const TRACKED_MUSCLES = [
             'Klatka',
@@ -1440,6 +1602,18 @@
             return `${y}-${m}-${d}`;
         }
 
+        function parseIsoDateLocal(isoStr) {
+            const parts = String(isoStr || '').split('-').map(Number);
+            if (parts.length !== 3 || parts.some(Number.isNaN)) return new Date();
+            return new Date(parts[0], parts[1] - 1, parts[2]);
+        }
+
+        function addDaysIso(isoStr, days) {
+            const d = parseIsoDateLocal(isoStr);
+            d.setDate(d.getDate() + days);
+            return getDateKey(d);
+        }
+
         function getTodayPL() {
             return new Date().toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit', year: 'numeric' });
         }
@@ -1469,6 +1643,7 @@
             localStorage.setItem('gym_plans', JSON.stringify(plans));
             localStorage.setItem('gym_body_logs', JSON.stringify(bodyLogs));
             localStorage.setItem('gym_custom_suggestions', JSON.stringify(muscleExercisesMap));
+            localStorage.setItem('gym_shift_schedule', JSON.stringify(shiftSchedule));
             refreshUI();
         }
 
@@ -1675,6 +1850,251 @@
                 saveAll();
                 renderSuggestionManager();
             }
+        }
+
+        function changeShiftMonth(delta) {
+            calViewMonth += delta;
+            while (calViewMonth < 0) {
+                calViewMonth += 12;
+                calViewYear -= 1;
+            }
+            while (calViewMonth > 11) {
+                calViewMonth -= 12;
+                calViewYear += 1;
+            }
+            renderShiftCalendar();
+        }
+
+        function jumpToCurrentMonth() {
+            const d = new Date();
+            calViewYear = d.getFullYear();
+            calViewMonth = d.getMonth();
+            selectedCalDate = getDateKey(d);
+            renderShiftCalendar();
+        }
+
+        function selectCalDate(isoKey) {
+            selectedCalDate = isoKey;
+            renderShiftCalendar();
+        }
+
+        function saveSelectedDaySchedule(fromShiftSelect = false) {
+            const shiftVal = document.getElementById('cal-shift-select').value;
+            const planVal = document.getElementById('cal-plan-select').value;
+            const autoAdv = document.getElementById('cal-auto-advance').checked;
+
+            if (!shiftVal && !planVal) {
+                delete shiftSchedule[selectedCalDate];
+            } else {
+                shiftSchedule[selectedCalDate] = {
+                    shift: shiftVal || '',
+                    planIdx: planVal !== '' ? parseInt(planVal, 10) : null
+                };
+            }
+            localStorage.setItem('gym_shift_schedule', JSON.stringify(shiftSchedule));
+
+            if (fromShiftSelect && autoAdv && shiftVal) {
+                const nextIso = addDaysIso(selectedCalDate, 1);
+                const nextObj = parseIsoDateLocal(nextIso);
+                calViewYear = nextObj.getFullYear();
+                calViewMonth = nextObj.getMonth();
+                selectedCalDate = nextIso;
+            }
+
+            renderShiftCalendar();
+            renderPlansUI(false);
+        }
+
+        function clearSelectedDaySchedule() {
+            delete shiftSchedule[selectedCalDate];
+            localStorage.setItem('gym_shift_schedule', JSON.stringify(shiftSchedule));
+            renderShiftCalendar();
+            renderPlansUI(false);
+        }
+
+        function applyShiftCycle() {
+            const rawPattern = (document.getElementById('cycle-pattern-input').value || '').trim();
+            const daysCount = Math.min(60, Math.max(1, parseInt(document.getElementById('cycle-days-count').value, 10) || 14));
+            const tokens = rawPattern.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+            const validShifts = new Set(['s1', 's2', 's3', 'off']);
+            const filteredTokens = tokens.filter(t => validShifts.has(t));
+
+            if (filteredTokens.length === 0) {
+                alert('Podaj poprawne kody zmian oddzielone przecinkiem: s1, s2, s3, off');
+                return;
+            }
+
+            const selectedPlanVal = document.getElementById('cal-plan-select').value;
+            const planIdx = selectedPlanVal !== '' ? parseInt(selectedPlanVal, 10) : null;
+
+            for (let i = 0; i < daysCount; i++) {
+                const iso = addDaysIso(selectedCalDate, i);
+                const sh = filteredTokens[i % filteredTokens.length];
+                const prev = shiftSchedule[iso] || {};
+                shiftSchedule[iso] = {
+                    shift: sh,
+                    planIdx: prev.planIdx !== undefined ? prev.planIdx : (sh === 'off' && planIdx !== null ? planIdx : null)
+                };
+            }
+
+            localStorage.setItem('gym_shift_schedule', JSON.stringify(shiftSchedule));
+            renderShiftCalendar();
+            alert(`Zastosowano cykl ${daysCount} dni od ${selectedCalDate}.`);
+        }
+
+        function escapeICS(str) {
+            return String(str || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+        }
+
+        function exportScheduleToICS() {
+            const entries = Object.keys(shiftSchedule).sort();
+            if (entries.length === 0) {
+                alert('Brak wpisów w kalendarzu zmian do wyeksportowania.');
+                return;
+            }
+            const lines = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//ProgressHub//ShiftWorkout//PL',
+                'CALSCALE:GREGORIAN'
+            ];
+
+            entries.forEach(iso => {
+                const item = shiftSchedule[iso];
+                if (!item) return;
+                const cleanDate = iso.replace(/-/g, '');
+                const nextDate = addDaysIso(iso, 1).replace(/-/g, '');
+                const shiftTxt = item.shift ? SHIFT_LABELS[item.shift] || item.shift : '';
+                const planObj = (item.planIdx !== null && item.planIdx !== undefined && plans[item.planIdx]) ? plans[item.planIdx] : null;
+                const planTxt = planObj ? `Trening: ${planObj.name}` : '';
+                const summary = [shiftTxt, planTxt].filter(Boolean).join(' | ');
+                if (!summary) return;
+                const desc = planObj ? `Plan: ${planObj.name} (${planObj.exercises.join(', ')})` : summary;
+
+                lines.push('BEGIN:VEVENT');
+                lines.push(`UID:${cleanDate}-${summary.length}@progresshub`);
+                lines.push(`DTSTART;VALUE=DATE:${cleanDate}`);
+                lines.push(`DTEND;VALUE=DATE:${nextDate}`);
+                lines.push(`SUMMARY:${escapeICS(summary)}`);
+                lines.push(`DESCRIPTION:${escapeICS(desc)}`);
+                lines.push('END:VEVENT');
+            });
+
+            lines.push('END:VCALENDAR');
+            const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `progresshub-grafik-${getDateKey()}.ics`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function detectShiftFromSummary(text) {
+            const low = String(text || '').toLowerCase();
+            if (low.includes('noc') || low.includes('nocka') || low.includes('III') || low.includes('3 zm')) return 's3';
+            if (low.includes('popoł') || low.includes('popol') || low.includes('II') || low.includes('2 zm')) return 's2';
+            if (low.includes('woln') || low.includes('urlop') || low.includes('off') || low.includes('dzień wolny')) return 'off';
+            if (low.includes('rano') || low.includes('dzien') || low.includes('dzień') || low.includes('I') || low.includes('1 zm')) return 's1';
+            return '';
+        }
+
+        function importScheduleFromICS(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const raw = String(e.target.result || '');
+                const blocks = raw.split(/BEGIN:VEVENT/i).slice(1);
+                let importedCount = 0;
+
+                blocks.forEach(block => {
+                    const dtMatch = block.match(/DTSTART[^:]*:(\d{8})/i);
+                    const sumMatch = block.match(/SUMMARY[^:]*:([^\r\n]+)/i);
+                    if (!dtMatch || !sumMatch) return;
+                    const y = dtMatch[1].slice(0, 4);
+                    const m = dtMatch[1].slice(4, 6);
+                    const d = dtMatch[1].slice(6, 8);
+                    const iso = `${y}-${m}-${d}`;
+                    const summary = sumMatch[1].trim();
+                    const shiftCode = detectShiftFromSummary(summary);
+                    if (shiftCode) {
+                        const prev = shiftSchedule[iso] || {};
+                        shiftSchedule[iso] = {
+                            shift: shiftCode,
+                            planIdx: prev.planIdx !== undefined ? prev.planIdx : null
+                        };
+                        importedCount += 1;
+                    }
+                });
+
+                localStorage.setItem('gym_shift_schedule', JSON.stringify(shiftSchedule));
+                renderShiftCalendar();
+                alert(importedCount > 0 ? `Zaimportowano ${importedCount} dni zmian z pliku .ics.` : 'Nie rozpoznano zmian w pliku .ics.');
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function renderShiftCalendar() {
+            const titleEl = document.getElementById('shift-cal-month-title');
+            const gridEl = document.getElementById('shift-calendar-grid');
+            const planSelect = document.getElementById('cal-plan-select');
+            const shiftSelect = document.getElementById('cal-shift-select');
+            const dateLabel = document.getElementById('cal-selected-date-label');
+            if (!titleEl || !gridEl) return;
+
+            const monthDate = new Date(calViewYear, calViewMonth, 1);
+            const monthName = monthDate.toLocaleDateString('pl-PL', { month: 'long', year: 'numeric' });
+            titleEl.textContent = monthName.charAt(0).toUpperCase() + monthName.slice(1);
+
+            const prevPlanVal = planSelect.value;
+            planSelect.innerHTML = '<option value="">Brak treningu</option>' +
+                plans.map((p, i) => `<option value="${i}">${p.name}</option>`).join('');
+            if (prevPlanVal !== '') planSelect.value = prevPlanVal;
+
+            const firstDow = (monthDate.getDay() + 6) % 7; // Pn = 0, Nd = 6
+            const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+            const todayIso = getDateKey(new Date());
+
+            let html = '';
+            for (let i = 0; i < firstDow; i++) {
+                html += '<div class="cal-day empty"></div>';
+            }
+
+            for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
+                const dObj = new Date(calViewYear, calViewMonth, dayNum);
+                const iso = getDateKey(dObj);
+                const item = shiftSchedule[iso] || {};
+                const isSel = iso === selectedCalDate;
+                const isToday = iso === todayIso;
+                const sh = item.shift || '';
+                const planObj = (item.planIdx !== null && item.planIdx !== undefined && plans[item.planIdx]) ? plans[item.planIdx] : null;
+
+                let tagsHtml = '';
+                if (sh && SHIFT_SHORT[sh]) {
+                    tagsHtml += `<div class="cal-tag shift-${sh}">${SHIFT_SHORT[sh]}</div>`;
+                }
+                if (planObj) {
+                    tagsHtml += `<div class="cal-tag workout-plan">${planObj.name}</div>`;
+                }
+
+                html += `
+                    <div class="cal-day ${isSel ? 'selected' : ''} ${isToday ? 'today-cell' : ''}" onclick="selectCalDate('${iso}')">
+                        <span class="cal-day-num">${dayNum}</span>
+                        ${tagsHtml}
+                    </div>
+                `;
+            }
+
+            gridEl.innerHTML = html;
+
+            const selEntry = shiftSchedule[selectedCalDate] || {};
+            dateLabel.textContent = selectedCalDate;
+            shiftSelect.value = selEntry.shift || '';
+            planSelect.value = (selEntry.planIdx !== null && selEntry.planIdx !== undefined && plans[selEntry.planIdx])
+                ? String(selEntry.planIdx)
+                : '';
         }
 
         function addSet() {
@@ -1916,6 +2336,7 @@
         function renderPlansUI(autoSelectToday = false) {
             const select = document.getElementById('active-plan-select');
             const prevVal = select.value;
+            const todayIso = getDateKey();
             const todayDow = String(new Date().getDay());
 
             select.innerHTML = '<option value="">-- Wybierz plan treningowy --</option>' +
@@ -1925,8 +2346,13 @@
                 }).join('');
 
             if (autoSelectToday) {
-                const todayPlanIdx = plans.findIndex(p => String(p.day) === todayDow);
-                if (todayPlanIdx !== -1) select.value = String(todayPlanIdx);
+                const calEntry = shiftSchedule[todayIso];
+                if (calEntry && calEntry.planIdx !== null && calEntry.planIdx !== undefined && plans[calEntry.planIdx]) {
+                    select.value = String(calEntry.planIdx);
+                } else {
+                    const todayPlanIdx = plans.findIndex(p => String(p.day) === todayDow);
+                    if (todayPlanIdx !== -1) select.value = String(todayPlanIdx);
+                }
             } else if (prevVal !== '') {
                 select.value = prevVal;
             }
@@ -2060,7 +2486,9 @@
         function refreshUI(isInitial = false) {
             const todayPL = getTodayPL();
             const todayIso = getDateKey();
-            document.getElementById('today-weekday-label').textContent = `${WEEKDAYS[new Date().getDay()]}, ${todayPL}`;
+            const calEntry = shiftSchedule[todayIso];
+            const shiftBadge = (calEntry && calEntry.shift && SHIFT_SHORT[calEntry.shift]) ? ` • ${SHIFT_SHORT[calEntry.shift]}` : '';
+            document.getElementById('today-weekday-label').textContent = `${WEEKDAYS[new Date().getDay()]}, ${todayPL}${shiftBadge}`;
 
             const todayLogs = logs.filter(l => l.isoDay === todayIso || l.day === todayPL || (l.date && l.date.startsWith(todayPL)));
             const todayVolume = Math.round(todayLogs.reduce((acc, l) => acc + ((l.weight || 0) * (l.reps || 0)), 0));
@@ -2417,6 +2845,7 @@
         }
 
         function renderBodySection() {
+            renderShiftCalendar();
             renderMuscleMap();
             renderBodyDeltas();
 
@@ -2495,10 +2924,11 @@
 
         function downloadBackup() {
             const payload = {
-                version: 3.60,
+                version: 3.71,
                 logs,
                 plans,
                 bodyLogs,
+                shiftSchedule,
                 customSuggestions: muscleExercisesMap,
                 userHeightCm,
                 theme: savedTheme,
@@ -2527,6 +2957,10 @@
                         if (data.logs) logs = data.logs;
                         if (data.plans) plans = data.plans;
                         if (data.bodyLogs) bodyLogs = data.bodyLogs;
+                        if (data.shiftSchedule) {
+                            shiftSchedule = data.shiftSchedule;
+                            localStorage.setItem('gym_shift_schedule', JSON.stringify(shiftSchedule));
+                        }
                         if (data.customSuggestions) {
                             muscleExercisesMap = data.customSuggestions;
                             localStorage.setItem('gym_custom_suggestions', JSON.stringify(muscleExercisesMap));
@@ -2549,7 +2983,7 @@
 
         if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
             const swCode = `
-                const CACHE_NAME = 'progresshub-v3-6-0';
+                const CACHE_NAME = 'progresshub-v3-7-1';
                 self.addEventListener('install', e => {
                     e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(['./'])));
                     self.skipWaiting();
