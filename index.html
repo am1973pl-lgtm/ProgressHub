@@ -6,47 +6,47 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#090a0d">
-    <title>ProgressHub v3.5.0 — Dziennik Treningowy</title>
+    <title>ProgressHub v3.5.1 — Dziennik Treningowy</title>
     <style>
         :root, [data-theme="violet"] {
             --primary: #8b5cf6;
-            --primary-soft: rgba(139, 92, 246, 0.22);
-            --primary-glow: rgba(139, 92, 246, 0.38);
+            --primary-soft: rgba(139, 92, 246, 0.28);
+            --primary-glow: rgba(139, 92, 246, 0.42);
         }
         [data-theme="emerald"] {
             --primary: #10b981;
-            --primary-soft: rgba(16, 185, 129, 0.22);
-            --primary-glow: rgba(16, 185, 129, 0.38);
+            --primary-soft: rgba(16, 185, 129, 0.28);
+            --primary-glow: rgba(16, 185, 129, 0.42);
         }
         [data-theme="amber"] {
             --primary: #f59e0b;
-            --primary-soft: rgba(245, 158, 11, 0.22);
-            --primary-glow: rgba(245, 158, 11, 0.38);
+            --primary-soft: rgba(245, 158, 11, 0.28);
+            --primary-glow: rgba(245, 158, 11, 0.42);
         }
         [data-theme="cyan"] {
             --primary: #06b6d4;
-            --primary-soft: rgba(6, 182, 212, 0.22);
-            --primary-glow: rgba(6, 182, 212, 0.38);
+            --primary-soft: rgba(6, 182, 212, 0.28);
+            --primary-glow: rgba(6, 182, 212, 0.42);
         }
         [data-theme="blue"] {
             --primary: #3b82f6;
-            --primary-soft: rgba(59, 130, 246, 0.22);
-            --primary-glow: rgba(59, 130, 246, 0.38);
+            --primary-soft: rgba(59, 130, 246, 0.28);
+            --primary-glow: rgba(59, 130, 246, 0.42);
         }
         [data-theme="green-matte"] {
             --primary: #4d7c5f;
-            --primary-soft: rgba(77, 124, 95, 0.24);
-            --primary-glow: rgba(77, 124, 95, 0.36);
+            --primary-soft: rgba(77, 124, 95, 0.30);
+            --primary-glow: rgba(77, 124, 95, 0.42);
         }
         [data-theme="graphite"] {
             --primary: #94a3b8;
-            --primary-soft: rgba(148, 163, 184, 0.22);
-            --primary-glow: rgba(148, 163, 184, 0.34);
+            --primary-soft: rgba(148, 163, 184, 0.28);
+            --primary-glow: rgba(148, 163, 184, 0.40);
         }
         [data-theme="khaki"] {
             --primary: #a3966a;
-            --primary-soft: rgba(163, 150, 106, 0.24);
-            --primary-glow: rgba(163, 150, 106, 0.36);
+            --primary-soft: rgba(163, 150, 106, 0.30);
+            --primary-glow: rgba(163, 150, 106, 0.42);
         }
 
         :root {
@@ -430,21 +430,24 @@
             border-color: rgba(226, 232, 240, 0.35);
         }
         .muscle-hotspot.lvl-1 {
-            background: rgba(139, 92, 246, 0.22);
-            border-color: rgba(167, 139, 250, 0.75);
+            background-color: var(--primary);
+            opacity: 0.36;
+            border-color: #ffffff;
         }
         .muscle-hotspot.lvl-2 {
-            background: rgba(139, 92, 246, 0.38);
+            background-color: var(--primary);
+            opacity: 0.62;
             border-color: #ffffff;
         }
         .muscle-hotspot.lvl-3 {
-            background: rgba(139, 92, 246, 0.58);
+            background-color: var(--primary);
+            opacity: 0.85;
             border-color: #ffffff;
         }
         .muscle-hotspot.selected {
             border-color: #fbbf24;
             border-width: 2.5px;
-            box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.4);
+            box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.45);
         }
 
         .muscle-legend {
@@ -820,7 +823,7 @@
                     <span>Pomijana (0)</span>
                 </div>
                 <div class="legend-item">
-                    <span class="legend-swatch" style="background: var(--primary-soft); border-color: var(--primary);"></span>
+                    <span class="legend-swatch" style="background: var(--primary); opacity: 0.36;"></span>
                     <span>Mało (1–4)</span>
                 </div>
                 <div class="legend-item">
@@ -828,7 +831,7 @@
                     <span>Średnio (5–11)</span>
                 </div>
                 <div class="legend-item">
-                    <span class="legend-swatch" style="background: var(--primary); opacity: 0.95;"></span>
+                    <span class="legend-swatch" style="background: var(--primary); opacity: 0.85;"></span>
                     <span>Często (12+)</span>
                 </div>
             </div>
@@ -840,8 +843,8 @@
                     <div class="anatomy-frame">
                         <img src="anatomy-front.jpeg" alt="Anatomiczny widok mięśni z przodu">
                         <!-- Barki (przód/bok) -->
-                        <button type="button" class="muscle-hotspot" data-muscle="Barki" title="Bark — przód/bok (lewy)" onclick="inspectMuscle('Barki')" style="left: 33%; top: 19.5%; width: 7.5%; height: 6.5%;"></button>
-                        <button type="button" class="muscle-hotspot" data-muscle="Barki" title="Bark — przód/bok (prawy)" onclick="inspectMuscle('Barki')" style="left: 59.5%; top: 19.5%; width: 7.5%; height: 6.5%;"></button>
+                        <button type="button" class="muscle-hotspot" data-muscle="Barki" title="Bark — przód/bok (lewy)" onclick="inspectMuscle('Barki')" style="left: 31.5%; top: 18%; width: 9.5%; height: 8%;"></button>
+                        <button type="button" class="muscle-hotspot" data-muscle="Barki" title="Bark — przód/bok (prawy)" onclick="inspectMuscle('Barki')" style="left: 59%; top: 18%; width: 9.5%; height: 8%;"></button>
                         <!-- Klatka -->
                         <button type="button" class="muscle-hotspot" data-muscle="Klatka" title="Klatka — mięsień piersiowy większy" onclick="inspectMuscle('Klatka')" style="left: 40.5%; top: 20.5%; width: 19%; height: 10.5%;"></button>
                         <!-- Brzuch -->
@@ -867,8 +870,8 @@
                     <div class="anatomy-frame">
                         <img src="anatomy-back.jpeg" alt="Anatomiczny widok mięśni z tyłu">
                         <!-- Barki (tył/bok) -->
-                        <button type="button" class="muscle-hotspot" data-muscle="Barki" title="Bark — tył/bok (lewy)" onclick="inspectMuscle('Barki')" style="left: 33%; top: 19.5%; width: 7.5%; height: 6.5%;"></button>
-                        <button type="button" class="muscle-hotspot" data-muscle="Barki" title="Bark — tył/bok (prawy)" onclick="inspectMuscle('Barki')" style="left: 59.5%; top: 19.5%; width: 7.5%; height: 6.5%;"></button>
+                        <button type="button" class="muscle-hotspot" data-muscle="Barki" title="Bark — tył/bok (lewy)" onclick="inspectMuscle('Barki')" style="left: 31.5%; top: 18%; width: 9.5%; height: 8%;"></button>
+                        <button type="button" class="muscle-hotspot" data-muscle="Barki" title="Bark — tył/bok (prawy)" onclick="inspectMuscle('Barki')" style="left: 59%; top: 18%; width: 9.5%; height: 8%;"></button>
                         <!-- Plecy -->
                         <button type="button" class="muscle-hotspot" data-muscle="Plecy" title="Plecy — kaptury, najszersze i prostowniki" onclick="inspectMuscle('Plecy')" style="left: 40.5%; top: 16.5%; width: 19%; height: 26.5%;"></button>
                         <!-- Triceps -->
@@ -1082,6 +1085,12 @@
         let timerEndTime = null;
         let defaultRestSeconds = 90;
 
+        function normalizeCategory(rawCat) {
+            if (!rawCat) return null;
+            const clean = String(rawCat).trim().toLowerCase();
+            return TRACKED_MUSCLES.find(m => m.toLowerCase() === clean) || rawCat;
+        }
+
         function setTheme(themeName) {
             savedTheme = themeName;
             document.documentElement.setAttribute('data-theme', themeName);
@@ -1280,12 +1289,12 @@
         }
 
         function renderMuscleSuggestions() {
-            const cat = document.getElementById('category').value;
+            const cat = normalizeCategory(document.getElementById('category').value);
             const wrap = document.getElementById('muscle-suggestions-wrap');
             const container = document.getElementById('muscle-suggestions');
 
             const userCatExercises = [...new Set(
-                logs.filter(l => l.category === cat).map(l => l.exercise)
+                logs.filter(l => normalizeCategory(l.category) === cat).map(l => l.exercise)
             )];
             const baseCatExercises = MUSCLE_EXERCISES[cat] || [];
             const combined = [...userCatExercises, ...baseCatExercises.filter(
@@ -1316,7 +1325,7 @@
 
         function addSet() {
             const exercise = document.getElementById('exercise').value.trim();
-            const category = document.getElementById('category').value;
+            const category = normalizeCategory(document.getElementById('category').value);
             const weight = parseFloat(document.getElementById('weight').value) || 0;
             const reps = parseInt(document.getElementById('reps').value, 10);
             const note = document.getElementById('note').value.trim();
@@ -1379,7 +1388,7 @@
             const match = logs.find(l => l.exercise.toLowerCase() === val);
             if (match) {
                 if (match.category) {
-                    document.getElementById('category').value = match.category;
+                    document.getElementById('category').value = normalizeCategory(match.category);
                     renderMuscleSuggestions();
                 }
                 if (!document.getElementById('weight').value) document.getElementById('weight').value = match.weight;
@@ -1517,13 +1526,14 @@
             });
 
             logs.forEach(l => {
-                if (!TRACKED_MUSCLES.includes(l.category)) return;
+                const cat = normalizeCategory(l.category);
+                if (!TRACKED_MUSCLES.includes(cat)) return;
                 const entryTs = l.id || 0;
-                if (!lastSeen[l.category] || entryTs > lastSeen[l.category].ts) {
-                    lastSeen[l.category] = { ts: entryTs, label: l.day || (l.date ? l.date.split(',')[0] : '') };
+                if (!lastSeen[cat] || entryTs > lastSeen[cat].ts) {
+                    lastSeen[cat] = { ts: entryTs, label: l.day || (l.date ? l.date.split(',')[0] : '') };
                 }
                 if (cutoffTs === 0 || entryTs >= cutoffTs) {
-                    counts[l.category] += 1;
+                    counts[cat] += 1;
                 }
             });
 
@@ -1606,12 +1616,13 @@
         }
 
         function renderLogRow(log) {
+            const cat = normalizeCategory(log.category);
             return `
                 <div class="log-item">
                     <div>
                         <div class="log-title">
                             ${log.exercise}
-                            ${log.category ? `<span class="badge-cat">${log.category}</span>` : ''}
+                            ${cat ? `<span class="badge-cat">${cat}</span>` : ''}
                             ${log.isPR ? `<span class="badge-pr">🏆 PR</span>` : ''}
                         </div>
                         <div class="log-details num">${log.weight} kg × ${log.reps} powt.</div>
@@ -1629,7 +1640,7 @@
             const container = document.getElementById('full-logs-container');
 
             let filtered = logs;
-            if (catFilter !== 'ALL') filtered = filtered.filter(l => l.category === catFilter);
+            if (catFilter !== 'ALL') filtered = filtered.filter(l => normalizeCategory(l.category) === catFilter);
             if (exFilter !== 'ALL') filtered = filtered.filter(l => l.exercise === exFilter);
 
             if (filtered.length === 0) {
@@ -1865,7 +1876,7 @@
         }
 
         function downloadBackup() {
-            const payload = { version: 3.50, logs, plans, bodyLogs, theme: savedTheme, bgPreset: savedBgPreset, exportedAt: new Date().toISOString() };
+            const payload = { version: 3.51, logs, plans, bodyLogs, theme: savedTheme, bgPreset: savedBgPreset, exportedAt: new Date().toISOString() };
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -1902,7 +1913,7 @@
 
         if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
             const swCode = `
-                const CACHE_NAME = 'progresshub-v3-5-0';
+                const CACHE_NAME = 'progresshub-v3-5-1';
                 self.addEventListener('install', e => {
                     e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(['./'])));
                     self.skipWaiting();
