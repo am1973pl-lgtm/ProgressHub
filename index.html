@@ -6,7 +6,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#090a0d">
-    <title>ProgressHub v3.5.1 — Dziennik Treningowy</title>
+    <title>ProgressHub v3.6.0 — Dziennik Treningowy</title>
     <style>
         :root, [data-theme="violet"] {
             --primary: #8b5cf6;
@@ -83,6 +83,35 @@
             padding-bottom: 96px;
             line-height: 1.4;
             min-height: 100vh;
+        }
+
+        .lock-screen {
+            position: fixed;
+            inset: 0;
+            background: rgba(9, 10, 13, 0.97);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .lock-card {
+            width: 100%;
+            max-width: 360px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 22px 18px;
+            text-align: center;
+        }
+        .lock-error {
+            color: var(--danger);
+            font-size: 0.82rem;
+            min-height: 20px;
+            margin-bottom: 8px;
+            font-weight: 700;
         }
 
         .num { font-variant-numeric: tabular-nums; }
@@ -186,9 +215,10 @@
             gap: 8px;
         }
         h2 { margin: 0; font-size: 1.05rem; letter-spacing: -0.2px; }
+        h3 { margin: 12px 0 6px; font-size: 0.9rem; color: var(--text-muted); }
         label { display: block; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 4px; font-weight: 600; }
 
-        input, select {
+        input, select, textarea {
             width: 100%;
             padding: 12px;
             margin-bottom: 10px;
@@ -198,7 +228,7 @@
             color: var(--text);
             font-size: 1rem;
         }
-        input:focus, select:focus { outline: none; border-color: var(--primary); }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
 
         .row { display: flex; gap: 10px; }
         .row > div { flex: 1; }
@@ -264,6 +294,16 @@
             margin-bottom: 12px;
         }
 
+        .action-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .action-row > button {
+            flex: 1;
+            margin-top: 0;
+        }
+
         button.primary {
             width: 100%;
             padding: 15px;
@@ -289,6 +329,16 @@
             margin-top: 8px;
             cursor: pointer;
         }
+        button.mini-btn {
+            background: var(--card-alt);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 8px;
+            padding: 5px 9px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
         button.danger-icon {
             background: transparent;
             border: none;
@@ -297,6 +347,11 @@
             padding: 6px;
             width: auto;
             cursor: pointer;
+        }
+        .row-actions {
+            display: flex;
+            align-items: center;
+            gap: 4px;
         }
 
         .perf-box {
@@ -374,6 +429,43 @@
         .log-details { font-size: 0.92rem; color: var(--secondary); margin-top: 3px; font-weight: 700; }
         .log-note { font-size: 0.79rem; color: var(--text-muted); font-style: italic; margin-top: 2px; }
         .log-meta { font-size: 0.73rem; color: var(--text-muted); margin-top: 2px; }
+
+        .pct-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            margin-top: 10px;
+        }
+        .pct-box {
+            background: var(--card-alt);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 4px;
+            text-align: center;
+            font-size: 0.76rem;
+        }
+        .pct-box strong { display: block; color: var(--secondary); font-size: 0.92rem; margin-top: 2px; }
+
+        .weekly-table-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 0.82rem;
+        }
+        .weekly-table-row:last-child { border-bottom: none; }
+
+        .body-summary-box {
+            background: var(--card-alt);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 10px 12px;
+            font-size: 0.8rem;
+            margin-bottom: 12px;
+            color: var(--text-muted);
+        }
+        .body-summary-box strong { color: var(--text); }
 
         /* Grafitowe otoczenie pod grafikami — wyłącznie w pionie (Przód na górze, Tył pod spodem) */
         .body-map-stage {
@@ -642,6 +734,19 @@
 </head>
 <body>
 
+    <div id="app-lock-screen" class="lock-screen" style="display: none;">
+        <div class="lock-card">
+            <div class="brand" style="justify-content: center; margin-bottom: 10px;">
+                <div class="brand-logo">PH</div>
+                <h1 style="margin: 0; font-size: 1.25rem;">Progress<span>Hub</span></h1>
+            </div>
+            <p style="font-size: 0.84rem; color: var(--text-muted); margin-top: 0;">Wpisz kod dostępu, aby odblokować dziennik.</p>
+            <input type="password" id="pin-input" class="num" inputmode="numeric" placeholder="Kod PIN" onkeydown="if(event.key==='Enter') unlockApp()">
+            <div class="lock-error" id="pin-error"></div>
+            <button type="button" class="primary" onclick="unlockApp()">Odblokuj</button>
+        </div>
+    </div>
+
     <header>
         <div class="brand">
             <div class="brand-logo">PH</div>
@@ -710,43 +815,71 @@
 
             <div class="perf-box" id="last-perf-box"></div>
 
-            <div class="row">
-                <div style="flex: 1.35;">
-                    <label for="weight">Ciężar (kg)</label>
-                    <input type="number" id="weight" class="num" step="0.5" placeholder="80" inputmode="decimal">
-                    <div class="stepper-grid num">
-                        <button type="button" class="step-btn" onclick="adjustVal('weight', -2.5)">-2.5</button>
-                        <button type="button" class="step-btn" onclick="adjustVal('weight', -1)">-1</button>
-                        <button type="button" class="step-btn" onclick="adjustVal('weight', 1)">+1</button>
-                        <button type="button" class="step-btn" onclick="adjustVal('weight', 2.5)">+2.5</button>
-                        <button type="button" class="step-btn" onclick="adjustVal('weight', 5)">+5</button>
+            <div id="strength-fields">
+                <div class="row">
+                    <div style="flex: 1.35;">
+                        <label for="weight">Ciężar (kg)</label>
+                        <input type="number" id="weight" class="num" step="0.5" placeholder="80" inputmode="decimal">
+                        <div class="stepper-grid num">
+                            <button type="button" class="step-btn" onclick="adjustVal('weight', -2.5)">-2.5</button>
+                            <button type="button" class="step-btn" onclick="adjustVal('weight', -1)">-1</button>
+                            <button type="button" class="step-btn" onclick="adjustVal('weight', 1)">+1</button>
+                            <button type="button" class="step-btn" onclick="adjustVal('weight', 2.5)">+2.5</button>
+                            <button type="button" class="step-btn" onclick="adjustVal('weight', 5)">+5</button>
+                        </div>
+                    </div>
+                    <div style="flex: 1;">
+                        <label for="reps">Powtórzenia</label>
+                        <input type="number" id="reps" class="num" placeholder="10" inputmode="numeric">
+                        <div class="reps-stepper num">
+                            <button type="button" class="step-btn" onclick="adjustVal('reps', -1)">-1 powt.</button>
+                            <button type="button" class="step-btn" onclick="adjustVal('reps', 1)">+1 powt.</button>
+                        </div>
                     </div>
                 </div>
-                <div style="flex: 1;">
-                    <label for="reps">Powtórzenia</label>
-                    <input type="number" id="reps" class="num" placeholder="10" inputmode="numeric">
-                    <div class="reps-stepper num">
-                        <button type="button" class="step-btn" onclick="adjustVal('reps', -1)">-1 powt.</button>
-                        <button type="button" class="step-btn" onclick="adjustVal('reps', 1)">+1 powt.</button>
+                <div class="row">
+                    <div>
+                        <label for="rir">RIR (zapas powtórzeń, opcjonalnie)</label>
+                        <input type="number" id="rir" class="num" min="0" max="8" step="0.5" placeholder="np. 2" inputmode="decimal">
+                    </div>
+                </div>
+            </div>
+
+            <div id="cardio-fields" style="display: none;">
+                <div class="row">
+                    <div>
+                        <label for="cardio-distance">Dystans (km)</label>
+                        <input type="number" id="cardio-distance" class="num" step="0.1" placeholder="np. 5.0" inputmode="decimal">
+                    </div>
+                    <div>
+                        <label for="cardio-minutes">Czas (min)</label>
+                        <input type="number" id="cardio-minutes" class="num" step="1" placeholder="np. 30" inputmode="numeric">
                     </div>
                 </div>
             </div>
 
             <label for="note">Notatka do serii (opcjonalnie)</label>
-            <input type="text" id="note" placeholder="np. RIR 2, rozgrzewka, drop-set">
+            <input type="text" id="note" placeholder="np. rozgrzewka, drop-set, nowy chwyt">
 
             <label class="checkbox-row">
                 <input type="checkbox" id="auto-timer" checked>
                 <span>Automatycznie włącz stoper po zapisaniu serii</span>
             </label>
 
-            <button class="primary" onclick="addSet()">+ Zapisz serię</button>
+            <button class="primary" id="save-set-btn" onclick="addSet()">+ Zapisz serię</button>
+            <div class="action-row">
+                <button type="button" class="secondary" onclick="repeatLastSet()">↻ Powtórz ostatnią serię</button>
+                <button type="button" class="secondary" id="cancel-edit-set-btn" style="display: none;" onclick="cancelEditSet()">Anuluj edycję</button>
+            </div>
         </div>
 
         <div class="card">
             <div class="card-header">
                 <h2>Dzisiejsza sesja</h2>
-                <button class="danger-icon" onclick="resetSessionClock()" title="Wyzeruj stoper sesji">Reset czasu</button>
+                <div class="row-actions">
+                    <button type="button" class="mini-btn" onclick="copyWorkoutSummary()">📋 Kopiuj podsumowanie</button>
+                    <button class="danger-icon" onclick="resetSessionClock()" title="Wyzeruj stoper sesji">Reset czasu</button>
+                </div>
             </div>
             <div id="today-logs-container"></div>
         </div>
@@ -775,10 +908,32 @@
             </div>
 
             <canvas id="progress-chart" width="600" height="300"></canvas>
+
+            <h3>Kalkulator 1RM i % obciążenia</h3>
+            <div class="row">
+                <div>
+                    <label for="calc-1rm-weight">Ciężar (kg)</label>
+                    <input type="number" id="calc-1rm-weight" class="num" step="0.5" placeholder="80" inputmode="decimal" oninput="render1RMCalculator()">
+                </div>
+                <div>
+                    <label for="calc-1rm-reps">Powtórzenia</label>
+                    <input type="number" id="calc-1rm-reps" class="num" min="1" max="30" placeholder="8" inputmode="numeric" oninput="render1RMCalculator()">
+                </div>
+            </div>
+            <div class="pct-grid num" id="rm-percentages-grid"></div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2>Objętość tygodniowa na partię</h2>
+                <span class="pill">Ten tydz. vs poprz.</span>
+            </div>
+            <div id="weekly-muscle-volume" class="num"></div>
         </div>
 
         <div class="card">
             <h2>Historia treningów</h2>
+            <input type="search" id="search-history" placeholder="Szukaj po ćwiczeniu lub notatce..." oninput="renderFullHistory()">
             <div class="row">
                 <div>
                     <select id="filter-category" onchange="renderFullHistory()">
@@ -842,23 +997,16 @@
                     <div class="body-view-label">Przód</div>
                     <div class="anatomy-frame">
                         <img src="anatomy-front.jpeg" alt="Anatomiczny widok mięśni z przodu">
-                        <!-- Barki (przód/bok) -->
                         <button type="button" class="muscle-hotspot" data-muscle="Barki" title="Bark — przód/bok (lewy)" onclick="inspectMuscle('Barki')" style="left: 31.5%; top: 18%; width: 9.5%; height: 8%;"></button>
                         <button type="button" class="muscle-hotspot" data-muscle="Barki" title="Bark — przód/bok (prawy)" onclick="inspectMuscle('Barki')" style="left: 59%; top: 18%; width: 9.5%; height: 8%;"></button>
-                        <!-- Klatka -->
                         <button type="button" class="muscle-hotspot" data-muscle="Klatka" title="Klatka — mięsień piersiowy większy" onclick="inspectMuscle('Klatka')" style="left: 40.5%; top: 20.5%; width: 19%; height: 10.5%;"></button>
-                        <!-- Brzuch -->
                         <button type="button" class="muscle-hotspot" data-muscle="Brzuch" title="Brzuch — prosty i skośne" onclick="inspectMuscle('Brzuch')" style="left: 42.5%; top: 31.5%; width: 15%; height: 15.5%;"></button>
-                        <!-- Biceps -->
                         <button type="button" class="muscle-hotspot" data-muscle="Biceps" title="Biceps — lewy" onclick="inspectMuscle('Biceps')" style="left: 29.5%; top: 26.5%; width: 7.5%; height: 9.5%;"></button>
                         <button type="button" class="muscle-hotspot" data-muscle="Biceps" title="Biceps — prawy" onclick="inspectMuscle('Biceps')" style="left: 63%; top: 26.5%; width: 7.5%; height: 9.5%;"></button>
-                        <!-- Przedramiona -->
                         <button type="button" class="muscle-hotspot" data-muscle="Przedramiona" title="Przedramię — lewe" onclick="inspectMuscle('Przedramiona')" style="left: 25.5%; top: 36.5%; width: 7.5%; height: 11.5%;"></button>
                         <button type="button" class="muscle-hotspot" data-muscle="Przedramiona" title="Przedramię — prawe" onclick="inspectMuscle('Przedramiona')" style="left: 67%; top: 36.5%; width: 7.5%; height: 11.5%;"></button>
-                        <!-- Uda przód (lewe i prawe) -->
                         <button type="button" class="muscle-hotspot" data-muscle="Nogi" title="Udo przód — lewe" onclick="inspectMuscle('Nogi')" style="left: 39.5%; top: 49.5%; width: 9.5%; height: 18.5%;"></button>
                         <button type="button" class="muscle-hotspot" data-muscle="Nogi" title="Udo przód — prawe" onclick="inspectMuscle('Nogi')" style="left: 51%; top: 49.5%; width: 9.5%; height: 18.5%;"></button>
-                        <!-- Łydki przód (lewa i prawa) -->
                         <button type="button" class="muscle-hotspot" data-muscle="Łydki" title="Łydka przód — lewa" onclick="inspectMuscle('Łydki')" style="left: 40.5%; top: 72.5%; width: 7.5%; height: 14.5%;"></button>
                         <button type="button" class="muscle-hotspot" data-muscle="Łydki" title="Łydka przód — prawa" onclick="inspectMuscle('Łydki')" style="left: 52%; top: 72.5%; width: 7.5%; height: 14.5%;"></button>
                     </div>
@@ -869,23 +1017,16 @@
                     <div class="body-view-label">Tył</div>
                     <div class="anatomy-frame">
                         <img src="anatomy-back.jpeg" alt="Anatomiczny widok mięśni z tyłu">
-                        <!-- Barki (tył/bok) -->
                         <button type="button" class="muscle-hotspot" data-muscle="Barki" title="Bark — tył/bok (lewy)" onclick="inspectMuscle('Barki')" style="left: 31.5%; top: 18%; width: 9.5%; height: 8%;"></button>
                         <button type="button" class="muscle-hotspot" data-muscle="Barki" title="Bark — tył/bok (prawy)" onclick="inspectMuscle('Barki')" style="left: 59%; top: 18%; width: 9.5%; height: 8%;"></button>
-                        <!-- Plecy -->
                         <button type="button" class="muscle-hotspot" data-muscle="Plecy" title="Plecy — kaptury, najszersze i prostowniki" onclick="inspectMuscle('Plecy')" style="left: 40.5%; top: 16.5%; width: 19%; height: 26.5%;"></button>
-                        <!-- Triceps -->
                         <button type="button" class="muscle-hotspot" data-muscle="Triceps" title="Triceps — lewy" onclick="inspectMuscle('Triceps')" style="left: 29.5%; top: 26.5%; width: 7.5%; height: 9.5%;"></button>
                         <button type="button" class="muscle-hotspot" data-muscle="Triceps" title="Triceps — prawy" onclick="inspectMuscle('Triceps')" style="left: 63%; top: 26.5%; width: 7.5%; height: 9.5%;"></button>
-                        <!-- Przedramiona -->
                         <button type="button" class="muscle-hotspot" data-muscle="Przedramiona" title="Przedramię — lewe" onclick="inspectMuscle('Przedramiona')" style="left: 25.5%; top: 36.5%; width: 7.5%; height: 11.5%;"></button>
                         <button type="button" class="muscle-hotspot" data-muscle="Przedramiona" title="Przedramię — prawe" onclick="inspectMuscle('Przedramiona')" style="left: 67%; top: 36.5%; width: 7.5%; height: 11.5%;"></button>
-                        <!-- Pośladki -->
                         <button type="button" class="muscle-hotspot" data-muscle="Nogi" title="Pośladki" onclick="inspectMuscle('Nogi')" style="left: 40%; top: 44%; width: 20%; height: 11.5%;"></button>
-                        <!-- Dwugłowe ud tył (lewe i prawe udo oddzielnie) -->
                         <button type="button" class="muscle-hotspot" data-muscle="Nogi" title="Dwugłowy uda tył — lewe" onclick="inspectMuscle('Nogi')" style="left: 40.5%; top: 56.5%; width: 8.5%; height: 12.5%;"></button>
                         <button type="button" class="muscle-hotspot" data-muscle="Nogi" title="Dwugłowy uda tył — prawe" onclick="inspectMuscle('Nogi')" style="left: 51%; top: 56.5%; width: 8.5%; height: 12.5%;"></button>
-                        <!-- Same łydki tył (lewa i prawa oddzielnie) -->
                         <button type="button" class="muscle-hotspot" data-muscle="Łydki" title="Łydka tył — lewa" onclick="inspectMuscle('Łydki')" style="left: 41%; top: 72.5%; width: 7%; height: 14.5%;"></button>
                         <button type="button" class="muscle-hotspot" data-muscle="Łydki" title="Łydka tył — prawa" onclick="inspectMuscle('Łydki')" style="left: 52%; top: 72.5%; width: 7%; height: 14.5%;"></button>
                     </div>
@@ -914,7 +1055,13 @@
                 ⏰ Minęło ponad 7 dni od ostatniego wpisu wagi — warto zaktualizować pomiar!
             </div>
 
+            <div class="body-summary-box num" id="body-deltas-box">Brak zapisanych pomiarów.</div>
+
             <div class="row">
+                <div>
+                    <label for="body-height">Wzrost (cm, do WHtR)</label>
+                    <input type="number" id="body-height" class="num" step="0.5" placeholder="np. 178" inputmode="decimal" oninput="saveUserHeight(this.value)">
+                </div>
                 <div>
                     <label for="body-weight">Waga (kg)</label>
                     <input type="number" id="body-weight" class="num" step="0.1" placeholder="82.5" inputmode="decimal">
@@ -978,6 +1125,36 @@
         </div>
 
         <div class="card">
+            <div class="card-header">
+                <h2>Proponowane ćwiczenia dla partii</h2>
+                <button type="button" class="mini-btn" onclick="resetDefaultSuggestions()">Przywróć domyślne</button>
+            </div>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0;">Dodawaj, edytuj lub usuwaj podpowiedzi ćwiczeń widoczne w zakładce Trening dla wybranej partii.</p>
+
+            <label for="suggest-cat-select">Kategoria / partia mięśniowa</label>
+            <select id="suggest-cat-select" onchange="renderSuggestionManager()">
+                <option value="Klatka">Klatka</option>
+                <option value="Plecy">Plecy</option>
+                <option value="Nogi">Nogi</option>
+                <option value="Łydki">Łydki</option>
+                <option value="Barki">Barki</option>
+                <option value="Biceps">Biceps</option>
+                <option value="Triceps">Triceps</option>
+                <option value="Przedramiona">Przedramiona</option>
+                <option value="Brzuch">Brzuch</option>
+                <option value="Cardio">Cardio</option>
+            </select>
+
+            <label for="suggest-ex-input" id="suggest-ex-label">Nowe proponowane ćwiczenie</label>
+            <input type="text" id="suggest-ex-input" placeholder="np. Wyciskanie na maszynie Smitha">
+
+            <button type="button" class="primary" id="suggest-save-btn" onclick="saveSuggestedExercise()">+ Dodaj propozycję</button>
+            <button type="button" class="secondary" id="suggest-cancel-btn" style="display: none;" onclick="cancelEditSuggestion()">Anuluj edycję propozycji</button>
+
+            <div id="suggestions-manager-list" style="margin-top: 12px;"></div>
+        </div>
+
+        <div class="card">
             <h2>Wygląd aplikacji</h2>
             <label>Kolor akcentu</label>
             <div class="theme-dots">
@@ -1005,10 +1182,15 @@
         </div>
 
         <div class="card">
-            <h2>Kopia zapasowa (Plik JSON)</h2>
-            <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0;">Dane są zapisywane w pamięci telefonu. Pobierz plik kopii przed zmianą urządzenia.</p>
-            <button class="secondary" onclick="downloadBackup()">⬇️ Pobierz pełną kopię (.json)</button>
-            <button class="secondary" onclick="document.getElementById('import-file').click()">⬆️ Przywróć kopię z pliku</button>
+            <h2>Bezpieczeństwo i kopia zapasowa</h2>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0;">Na GitHub Pages dane zapisują się w pamięci przeglądarki danego urządzenia. Możesz zablokować ekran kodem PIN oraz pobierać kopie pliku JSON.</p>
+            <label class="checkbox-row">
+                <input type="checkbox" id="pin-enabled-toggle" onchange="togglePinLock(this.checked)">
+                <span>Wymagaj kodu PIN przy otwarciu aplikacji</span>
+            </label>
+            <button type="button" class="secondary" onclick="lockAppNow()">🔒 Zablokuj ekran teraz</button>
+            <button type="button" class="secondary" onclick="downloadBackup()">⬇️ Pobierz pełną kopię (.json)</button>
+            <button type="button" class="secondary" onclick="document.getElementById('import-file').click()">⬆️ Przywróć kopię z pliku</button>
             <input type="file" id="import-file" accept=".json" style="display: none;" onchange="uploadBackup(event)">
         </div>
     </div>
@@ -1033,15 +1215,50 @@
     </nav>
 
     <script>
+        const APP_ACCESS_PIN = '1234';
+
+        const DEFAULT_MUSCLE_EXERCISES = {
+            'Klatka': ['Wyciskanie leżąc', 'Wyciskanie hantli skos', 'Rozpiętki na maszynie', 'Dipy na poręczach'],
+            'Plecy': ['Wiosłowanie sztangą', 'Ściąganie drążka wyciągu', 'Podciąganie na drążku', 'Martwy ciąg'],
+            'Nogi': ['Przysiad ze sztangą', 'Wypychanie na suwnicy', 'Uginanie nóg leżąc', 'Rumuński martwy ciąg'],
+            'Łydki': ['Wspięcia na palce stojąc', 'Wspięcia na palce siedząc', 'Wspięcia na suwnicy'],
+            'Barki': ['Wyciskanie żołnierskie', 'Wznosy hantli bokiem', 'Odwrotne rozpiętki', 'Szrugsy'],
+            'Biceps': ['Uginanie ramion ze sztangą', 'Uginanie hantli z supinacją', 'Uginanie na modlitewniku', 'Młotki'],
+            'Triceps': ['Wyprosty na wyciągu', 'Wyciskanie francuskie', 'Dipy na poręczach', 'Wyciskanie wąsko'],
+            'Przedramiona': ['Uginanie nadgarstków podchwytem', 'Uginanie nadgarstków nachwytem', 'Spacer farmera'],
+            'Brzuch': ['Allahy na wyciągu', 'Unoszenie nóg w zwisie', 'Plank'],
+            'Cardio': ['Bieżnia', 'Rower stacjonarny', 'Wioślarz', 'Schody']
+        };
+
+        function loadCustomSuggestions() {
+            const raw = localStorage.getItem('gym_custom_suggestions');
+            if (!raw) return structuredClone(DEFAULT_MUSCLE_EXERCISES);
+            try {
+                const parsed = JSON.parse(raw);
+                const merged = {};
+                Object.keys(DEFAULT_MUSCLE_EXERCISES).forEach(cat => {
+                    merged[cat] = Array.isArray(parsed[cat]) ? [...parsed[cat]] : [...DEFAULT_MUSCLE_EXERCISES[cat]];
+                });
+                return merged;
+            } catch (e) {
+                return structuredClone(DEFAULT_MUSCLE_EXERCISES);
+            }
+        }
+
         let logs = JSON.parse(localStorage.getItem('gym_logs')) || [];
         let plans = JSON.parse(localStorage.getItem('gym_plans')) || [
             { name: 'FBW Start', day: '1', exercises: ['Przysiad ze sztangą', 'Wyciskanie leżąc', 'Wiosłowanie sztangą', 'Wyciskanie żołnierskie'] }
         ];
         let bodyLogs = JSON.parse(localStorage.getItem('gym_body_logs')) || [];
+        let muscleExercisesMap = loadCustomSuggestions();
+        let userHeightCm = parseFloat(localStorage.getItem('gym_user_height')) || null;
         let savedTheme = localStorage.getItem('gym_theme') || 'violet';
         let savedBgPreset = localStorage.getItem('gym_bg_preset') || 'none';
         let savedCustomBg = localStorage.getItem('gym_custom_bg') || '';
+        let pinEnabled = localStorage.getItem('gym_pin_enabled') === '1';
         let selectedMuscle = null;
+        let editingSetId = null;
+        let editingSuggestion = { cat: null, index: null };
 
         const TRACKED_MUSCLES = [
             'Klatka',
@@ -1067,27 +1284,60 @@
             'Łydki': 'Przód i tył podudzia (zielony): mięśnie łydki / podudzia (wspięcia na palce, praca podudzi).'
         };
 
-        const MUSCLE_EXERCISES = {
-            'Klatka': ['Wyciskanie leżąc', 'Wyciskanie hantli skos', 'Rozpiętki na maszynie', 'Dipy na poręczach'],
-            'Plecy': ['Wiosłowanie sztangą', 'Ściąganie drążka wyciągu', 'Podciąganie na drążku', 'Martwy ciąg'],
-            'Nogi': ['Przysiad ze sztangą', 'Wypychanie na suwnicy', 'Uginanie nóg leżąc', 'Rumuński martwy ciąg'],
-            'Łydki': ['Wspięcia na palce stojąc', 'Wspięcia na palce siedząc', 'Wspięcia na suwnicy'],
-            'Barki': ['Wyciskanie żołnierskie', 'Wznosy hantli bokiem', 'Odwrotne rozpiętki', 'Szrugsy'],
-            'Biceps': ['Uginanie ramion ze sztangą', 'Uginanie hantli z supinacją', 'Uginanie na modlitewniku', 'Młotki'],
-            'Triceps': ['Wyprosty na wyciągu', 'Wyciskanie francuskie', 'Dipy na poręczach', 'Wyciskanie wąsko'],
-            'Przedramiona': ['Uginanie nadgarstków podchwytem', 'Uginanie nadgarstków nachwytem', 'Spacer farmera'],
-            'Brzuch': ['Allahy na wyciągu', 'Unoszenie nóg w zwisie', 'Plank'],
-            'Cardio': ['Bieżnia', 'Rower stacjonarny', 'Wioślarz', 'Schody']
-        };
-
         const WEEKDAYS = ['Niedziela', 'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota'];
         let timerInterval = null;
         let timerEndTime = null;
         let defaultRestSeconds = 90;
 
+        function initPinLock() {
+            const toggle = document.getElementById('pin-enabled-toggle');
+            if (toggle) toggle.checked = pinEnabled;
+
+            const screen = document.getElementById('app-lock-screen');
+            const unlocked = sessionStorage.getItem('gym_pin_unlocked') === '1';
+            if (pinEnabled && !unlocked) {
+                screen.style.display = 'flex';
+            } else {
+                screen.style.display = 'none';
+            }
+        }
+
+        function togglePinLock(enabled) {
+            pinEnabled = Boolean(enabled);
+            localStorage.setItem('gym_pin_enabled', pinEnabled ? '1' : '0');
+            if (pinEnabled) {
+                sessionStorage.setItem('gym_pin_unlocked', '1');
+            }
+        }
+
+        function lockAppNow() {
+            pinEnabled = true;
+            localStorage.setItem('gym_pin_enabled', '1');
+            sessionStorage.removeItem('gym_pin_unlocked');
+            const toggle = document.getElementById('pin-enabled-toggle');
+            if (toggle) toggle.checked = true;
+            document.getElementById('pin-input').value = '';
+            document.getElementById('pin-error').textContent = '';
+            document.getElementById('app-lock-screen').style.display = 'flex';
+        }
+
+        function unlockApp() {
+            const entered = document.getElementById('pin-input').value.trim();
+            const errEl = document.getElementById('pin-error');
+            if (entered === APP_ACCESS_PIN) {
+                sessionStorage.setItem('gym_pin_unlocked', '1');
+                errEl.textContent = '';
+                document.getElementById('pin-input').value = '';
+                document.getElementById('app-lock-screen').style.display = 'none';
+            } else {
+                errEl.textContent = 'Nieprawidłowy kod PIN';
+            }
+        }
+
         function normalizeCategory(rawCat) {
             if (!rawCat) return null;
             const clean = String(rawCat).trim().toLowerCase();
+            if (clean === 'cardio') return 'Cardio';
             return TRACKED_MUSCLES.find(m => m.toLowerCase() === clean) || rawCat;
         }
 
@@ -1218,6 +1468,7 @@
             localStorage.setItem('gym_logs', JSON.stringify(logs));
             localStorage.setItem('gym_plans', JSON.stringify(plans));
             localStorage.setItem('gym_body_logs', JSON.stringify(bodyLogs));
+            localStorage.setItem('gym_custom_suggestions', JSON.stringify(muscleExercisesMap));
             refreshUI();
         }
 
@@ -1229,9 +1480,12 @@
 
             if (tabName === 'history') {
                 renderStatsAndChart();
+                renderWeeklyMuscleVolume();
                 renderFullHistory();
             } else if (tabName === 'body') {
                 renderBodySection();
+            } else if (tabName === 'plans') {
+                renderSuggestionManager();
             }
         }
 
@@ -1288,17 +1542,24 @@
             } catch (e) {}
         }
 
+        function toggleCategoryModeUI() {
+            const cat = normalizeCategory(document.getElementById('category').value);
+            const isCardio = cat === 'Cardio';
+            document.getElementById('strength-fields').style.display = isCardio ? 'none' : 'block';
+            document.getElementById('cardio-fields').style.display = isCardio ? 'block' : 'none';
+        }
+
         function renderMuscleSuggestions() {
             const cat = normalizeCategory(document.getElementById('category').value);
             const wrap = document.getElementById('muscle-suggestions-wrap');
             const container = document.getElementById('muscle-suggestions');
 
+            const customCatExercises = muscleExercisesMap[cat] || [];
             const userCatExercises = [...new Set(
                 logs.filter(l => normalizeCategory(l.category) === cat).map(l => l.exercise)
             )];
-            const baseCatExercises = MUSCLE_EXERCISES[cat] || [];
-            const combined = [...userCatExercises, ...baseCatExercises.filter(
-                ex => !userCatExercises.some(u => u.toLowerCase() === ex.toLowerCase())
+            const combined = [...customCatExercises, ...userCatExercises.filter(
+                ex => !customCatExercises.some(u => u.toLowerCase() === ex.toLowerCase())
             )];
 
             if (combined.length === 0) {
@@ -1313,6 +1574,7 @@
         }
 
         function onCategoryChange() {
+            toggleCategoryModeUI();
             renderMuscleSuggestions();
         }
 
@@ -1323,21 +1585,147 @@
             renderPlanChips();
         }
 
+        function renderSuggestionManager() {
+            const cat = normalizeCategory(document.getElementById('suggest-cat-select').value);
+            const listEl = document.getElementById('suggestions-manager-list');
+            const items = muscleExercisesMap[cat] || [];
+
+            if (items.length === 0) {
+                listEl.innerHTML = '<p style="color: var(--text-muted); font-size: 0.82rem;">Brak propozycji dla tej kategorii. Dodaj pierwszą powyżej.</p>';
+                return;
+            }
+
+            listEl.innerHTML = items.map((ex, idx) => `
+                <div class="log-item">
+                    <div class="log-title">${ex}</div>
+                    <div class="row-actions">
+                        <button type="button" class="mini-btn" onclick="startEditSuggestion('${cat}', ${idx})">Edytuj</button>
+                        <button type="button" class="danger-icon" onclick="deleteSuggestion('${cat}', ${idx})">Usuń</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function saveSuggestedExercise() {
+            const cat = normalizeCategory(document.getElementById('suggest-cat-select').value);
+            const input = document.getElementById('suggest-ex-input');
+            const val = input.value.trim();
+            if (!val) {
+                alert('Wpisz nazwę proponowanego ćwiczenia.');
+                return;
+            }
+
+            if (!Array.isArray(muscleExercisesMap[cat])) {
+                muscleExercisesMap[cat] = [];
+            }
+
+            if (editingSuggestion.cat !== null && editingSuggestion.index !== null) {
+                const targetArr = muscleExercisesMap[editingSuggestion.cat] || [];
+                if (editingSuggestion.cat === cat) {
+                    targetArr[editingSuggestion.index] = val;
+                } else {
+                    targetArr.splice(editingSuggestion.index, 1);
+                    muscleExercisesMap[cat].push(val);
+                }
+                cancelEditSuggestion();
+            } else {
+                if (!muscleExercisesMap[cat].some(item => item.toLowerCase() === val.toLowerCase())) {
+                    muscleExercisesMap[cat].push(val);
+                }
+                input.value = '';
+            }
+
+            saveAll();
+            renderSuggestionManager();
+        }
+
+        function startEditSuggestion(cat, idx) {
+            const items = muscleExercisesMap[cat] || [];
+            if (!items[idx]) return;
+            editingSuggestion = { cat, index: idx };
+            document.getElementById('suggest-cat-select').value = cat;
+            document.getElementById('suggest-ex-input').value = items[idx];
+            document.getElementById('suggest-ex-label').textContent = 'Edytuj proponowane ćwiczenie';
+            document.getElementById('suggest-save-btn').textContent = 'Zapisz zmiany propozycji';
+            document.getElementById('suggest-cancel-btn').style.display = 'block';
+        }
+
+        function cancelEditSuggestion() {
+            editingSuggestion = { cat: null, index: null };
+            document.getElementById('suggest-ex-input').value = '';
+            document.getElementById('suggest-ex-label').textContent = 'Nowe proponowane ćwiczenie';
+            document.getElementById('suggest-save-btn').textContent = '+ Dodaj propozycję';
+            document.getElementById('suggest-cancel-btn').style.display = 'none';
+        }
+
+        function deleteSuggestion(cat, idx) {
+            if (!Array.isArray(muscleExercisesMap[cat])) return;
+            muscleExercisesMap[cat].splice(idx, 1);
+            if (editingSuggestion.cat === cat && editingSuggestion.index === idx) {
+                cancelEditSuggestion();
+            }
+            saveAll();
+            renderSuggestionManager();
+        }
+
+        function resetDefaultSuggestions() {
+            if (confirm('Przywrócić domyślną listę proponowanych ćwiczeń dla wszystkich partii?')) {
+                muscleExercisesMap = structuredClone(DEFAULT_MUSCLE_EXERCISES);
+                cancelEditSuggestion();
+                saveAll();
+                renderSuggestionManager();
+            }
+        }
+
         function addSet() {
             const exercise = document.getElementById('exercise').value.trim();
             const category = normalizeCategory(document.getElementById('category').value);
-            const weight = parseFloat(document.getElementById('weight').value) || 0;
-            const reps = parseInt(document.getElementById('reps').value, 10);
+            const isCardio = category === 'Cardio';
+            const weight = isCardio ? 0 : (parseFloat(document.getElementById('weight').value) || 0);
+            const reps = isCardio ? 1 : (parseInt(document.getElementById('reps').value, 10) || 0);
+            const rirRaw = document.getElementById('rir').value.trim();
+            const rir = !isCardio && rirRaw !== '' ? parseFloat(rirRaw) : null;
+            const distanceKm = isCardio ? (parseFloat(document.getElementById('cardio-distance').value) || 0) : 0;
+            const minutes = isCardio ? (parseFloat(document.getElementById('cardio-minutes').value) || 0) : 0;
             const note = document.getElementById('note').value.trim();
 
-            if (!exercise || !reps) {
-                alert('Wpisz nazwę ćwiczenia oraz liczbę powtórzeń.');
+            if (!exercise) {
+                alert('Wpisz nazwę ćwiczenia.');
+                return;
+            }
+            if (!isCardio && !reps) {
+                alert('Wpisz liczbę powtórzeń.');
+                return;
+            }
+            if (isCardio && !distanceKm && !minutes) {
+                alert('Wpisz dystans (km) lub czas (min) dla treningu Cardio.');
+                return;
+            }
+
+            if (editingSetId !== null) {
+                const idx = logs.findIndex(l => l.id === editingSetId);
+                if (idx !== -1) {
+                    logs[idx] = {
+                        ...logs[idx],
+                        exercise,
+                        category,
+                        weight,
+                        reps,
+                        rir,
+                        isCardio,
+                        distanceKm,
+                        minutes,
+                        note
+                    };
+                }
+                cancelEditSet();
+                saveAll();
                 return;
             }
 
             const prevLogs = logs.filter(l => l.exercise.toLowerCase() === exercise.toLowerCase());
-            const prevMaxWeight = prevLogs.length ? Math.max(...prevLogs.map(l => l.weight)) : 0;
-            const isPR = weight > 0 && prevLogs.length > 0 && weight > prevMaxWeight;
+            const prevMaxWeight = prevLogs.length ? Math.max(...prevLogs.map(l => l.weight || 0)) : 0;
+            const isPR = !isCardio && weight > 0 && prevLogs.length > 0 && weight > prevMaxWeight;
 
             const now = new Date();
             const isoDay = getDateKey(now);
@@ -1355,12 +1743,17 @@
                 category,
                 weight,
                 reps,
+                rir,
+                isCardio,
+                distanceKm,
+                minutes,
                 note,
                 isPR
             };
 
             logs.unshift(entry);
             document.getElementById('note').value = '';
+            document.getElementById('rir').value = '';
             saveAll();
             onExerciseChange();
             updateSessionClock();
@@ -1370,9 +1763,65 @@
             }
         }
 
+        function repeatLastSet() {
+            if (logs.length === 0) {
+                alert('Brak wcześniejszej serii do powtórzenia.');
+                return;
+            }
+            const last = logs[0];
+            const cat = normalizeCategory(last.category) || 'Klatka';
+            document.getElementById('exercise').value = last.exercise;
+            document.getElementById('category').value = cat;
+            toggleCategoryModeUI();
+            renderMuscleSuggestions();
+            if (cat === 'Cardio' || last.isCardio) {
+                document.getElementById('cardio-distance').value = last.distanceKm || '';
+                document.getElementById('cardio-minutes').value = last.minutes || '';
+            } else {
+                document.getElementById('weight').value = last.weight || 0;
+                document.getElementById('reps').value = last.reps || 10;
+                document.getElementById('rir').value = last.rir !== null && last.rir !== undefined ? last.rir : '';
+            }
+            document.getElementById('note').value = last.note || '';
+            onExerciseChange();
+        }
+
+        function startEditSet(id) {
+            const item = logs.find(l => l.id === id);
+            if (!item) return;
+            editingSetId = id;
+            const cat = normalizeCategory(item.category) || 'Klatka';
+            document.getElementById('exercise').value = item.exercise;
+            document.getElementById('category').value = cat;
+            toggleCategoryModeUI();
+            renderMuscleSuggestions();
+
+            if (cat === 'Cardio' || item.isCardio) {
+                document.getElementById('cardio-distance').value = item.distanceKm || '';
+                document.getElementById('cardio-minutes').value = item.minutes || '';
+            } else {
+                document.getElementById('weight').value = item.weight || 0;
+                document.getElementById('reps').value = item.reps || 0;
+                document.getElementById('rir').value = item.rir !== null && item.rir !== undefined ? item.rir : '';
+            }
+            document.getElementById('note').value = item.note || '';
+            document.getElementById('save-set-btn').textContent = 'Zapisz zmiany serii';
+            document.getElementById('cancel-edit-set-btn').style.display = 'block';
+            document.getElementById('tab-workout').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function cancelEditSet() {
+            editingSetId = null;
+            document.getElementById('save-set-btn').textContent = '+ Zapisz serię';
+            document.getElementById('cancel-edit-set-btn').style.display = 'none';
+            document.getElementById('rir').value = '';
+            document.getElementById('note').value = '';
+        }
+
         function deleteLog(id) {
             if (confirm('Usunąć tę serię?')) {
                 logs = logs.filter(l => l.id !== id);
+                if (editingSetId === id) cancelEditSet();
                 saveAll();
             }
         }
@@ -1389,7 +1838,13 @@
             if (match) {
                 if (match.category) {
                     document.getElementById('category').value = normalizeCategory(match.category);
+                    toggleCategoryModeUI();
                     renderMuscleSuggestions();
+                }
+                if (match.isCardio || normalizeCategory(match.category) === 'Cardio') {
+                    box.innerHTML = `<div>Ostatnio (${match.day || match.date}): <strong>${match.distanceKm || 0} km • ${match.minutes || 0} min</strong></div>`;
+                    box.style.display = 'block';
+                    return;
                 }
                 if (!document.getElementById('weight').value) document.getElementById('weight').value = match.weight;
 
@@ -1404,6 +1859,32 @@
                 box.style.display = 'block';
             } else {
                 box.style.display = 'none';
+            }
+        }
+
+        function copyWorkoutSummary() {
+            const todayPL = getTodayPL();
+            const todayIso = getDateKey();
+            const todayLogs = logs.filter(l => l.isoDay === todayIso || l.day === todayPL || (l.date && l.date.startsWith(todayPL)));
+            if (todayLogs.length === 0) {
+                alert('Brak dzisiejszych serii do skopiowania.');
+                return;
+            }
+            const lines = [`ProgressHub — trening (${todayPL}):`];
+            todayLogs.slice().reverse().forEach(l => {
+                const rirTxt = l.rir !== null && l.rir !== undefined ? ` @ RIR ${l.rir}` : '';
+                const noteTxt = l.note ? ` (${l.note})` : '';
+                if (l.isCardio || normalizeCategory(l.category) === 'Cardio') {
+                    lines.push(`• ${l.exercise}: ${l.distanceKm || 0} km / ${l.minutes || 0} min${noteTxt}`);
+                } else {
+                    lines.push(`• ${l.exercise}: ${l.weight} kg × ${l.reps}${rirTxt}${noteTxt}`);
+                }
+            });
+            const text = lines.join('\n');
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => alert('Skopiowano podsumowanie treningu do schowka!'));
+            } else {
+                prompt('Skopiuj podsumowanie:', text);
             }
         }
 
@@ -1582,7 +2063,7 @@
             document.getElementById('today-weekday-label').textContent = `${WEEKDAYS[new Date().getDay()]}, ${todayPL}`;
 
             const todayLogs = logs.filter(l => l.isoDay === todayIso || l.day === todayPL || (l.date && l.date.startsWith(todayPL)));
-            const todayVolume = Math.round(todayLogs.reduce((acc, l) => acc + (l.weight * l.reps), 0));
+            const todayVolume = Math.round(todayLogs.reduce((acc, l) => acc + ((l.weight || 0) * (l.reps || 0)), 0));
             document.getElementById('today-summary').innerHTML = `<strong>${todayLogs.length}</strong> serii • <strong>${todayVolume}</strong> kg`;
 
             const todayContainer = document.getElementById('today-logs-container');
@@ -1607,16 +2088,24 @@
                 : '<option value="">Brak danych</option>';
             if (uniqueEx.includes(prevStats)) statsEx.value = prevStats;
 
+            toggleCategoryModeUI();
             renderMuscleSuggestions();
             renderPlansUI(isInitial);
+            renderSuggestionManager();
             renderFullHistory();
             renderStatsAndChart();
+            renderWeeklyMuscleVolume();
             renderBodySection();
             updateSessionClock();
         }
 
         function renderLogRow(log) {
             const cat = normalizeCategory(log.category);
+            const isCardio = log.isCardio || cat === 'Cardio';
+            const detailText = isCardio
+                ? `${log.distanceKm || 0} km • ${log.minutes || 0} min`
+                : `${log.weight} kg × ${log.reps} powt.${log.rir !== null && log.rir !== undefined ? ` • RIR ${log.rir}` : ''}`;
+
             return `
                 <div class="log-item">
                     <div>
@@ -1625,11 +2114,14 @@
                             ${cat ? `<span class="badge-cat">${cat}</span>` : ''}
                             ${log.isPR ? `<span class="badge-pr">🏆 PR</span>` : ''}
                         </div>
-                        <div class="log-details num">${log.weight} kg × ${log.reps} powt.</div>
+                        <div class="log-details num">${detailText}</div>
                         ${log.note ? `<div class="log-note">„${log.note}”</div>` : ''}
                         <div class="log-meta">${log.time || log.date}</div>
                     </div>
-                    <button class="danger-icon" onclick="deleteLog(${log.id})">Usuń</button>
+                    <div class="row-actions">
+                        <button type="button" class="mini-btn" onclick="startEditSet(${log.id})">Edytuj</button>
+                        <button class="danger-icon" onclick="deleteLog(${log.id})">Usuń</button>
+                    </div>
                 </div>
             `;
         }
@@ -1637,11 +2129,18 @@
         function renderFullHistory() {
             const catFilter = document.getElementById('filter-category').value;
             const exFilter = document.getElementById('filter-exercise').value;
+            const query = (document.getElementById('search-history').value || '').trim().toLowerCase();
             const container = document.getElementById('full-logs-container');
 
             let filtered = logs;
             if (catFilter !== 'ALL') filtered = filtered.filter(l => normalizeCategory(l.category) === catFilter);
             if (exFilter !== 'ALL') filtered = filtered.filter(l => l.exercise === exFilter);
+            if (query) {
+                filtered = filtered.filter(l =>
+                    (l.exercise || '').toLowerCase().includes(query) ||
+                    (l.note || '').toLowerCase().includes(query)
+                );
+            }
 
             if (filtered.length === 0) {
                 container.innerHTML = '<p style="color: var(--text-muted); text-align: center;">Brak wpisów dla wybranych filtrów.</p>';
@@ -1656,7 +2155,7 @@
             });
 
             container.innerHTML = Object.keys(groups).map(day => {
-                const dayVol = Math.round(groups[day].reduce((s, x) => s + x.weight * x.reps, 0));
+                const dayVol = Math.round(groups[day].reduce((s, x) => s + ((x.weight || 0) * (x.reps || 0)), 0));
                 return `
                     <div class="day-group-header">
                         <span>${day}</span>
@@ -1664,6 +2163,66 @@
                     </div>
                     ${groups[day].map(renderLogRow).join('')}
                 `;
+            }).join('');
+        }
+
+        function renderWeeklyMuscleVolume() {
+            const el = document.getElementById('weekly-muscle-volume');
+            if (!el) return;
+            const now = Date.now();
+            const weekMs = 7 * 86400000;
+            const currStart = now - weekMs;
+            const prevStart = now - 2 * weekMs;
+
+            const rows = TRACKED_MUSCLES.map(m => {
+                let currSets = 0, currVol = 0, prevSets = 0;
+                logs.forEach(l => {
+                    if (normalizeCategory(l.category) !== m) return;
+                    const ts = l.id || 0;
+                    if (ts >= currStart) {
+                        currSets += 1;
+                        currVol += (l.weight || 0) * (l.reps || 0);
+                    } else if (ts >= prevStart) {
+                        prevSets += 1;
+                    }
+                });
+                return { m, currSets, currVol: Math.round(currVol), prevSets };
+            }).filter(r => r.currSets > 0 || r.prevSets > 0);
+
+            if (rows.length === 0) {
+                el.innerHTML = '<p style="color: var(--text-muted); font-size: 0.82rem; margin: 0;">Brak serii z ostatnich 14 dni.</p>';
+                return;
+            }
+
+            el.innerHTML = rows.map(r => {
+                const diff = r.currSets - r.prevSets;
+                const diffTxt = diff > 0 ? `+${diff}` : `${diff}`;
+                return `
+                    <div class="weekly-table-row">
+                        <strong>${r.m}</strong>
+                        <span>${r.currSets} s. (${r.currVol} kg) • poprz.: ${r.prevSets} s. (${diffTxt})</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function render1RMCalculator() {
+            const wInput = document.getElementById('calc-1rm-weight');
+            const rInput = document.getElementById('calc-1rm-reps');
+            const grid = document.getElementById('rm-percentages-grid');
+            if (!wInput || !rInput || !grid) return;
+
+            const w = parseFloat(wInput.value) || 0;
+            const r = parseInt(rInput.value, 10) || 0;
+            if (!w || !r) {
+                grid.innerHTML = '';
+                return;
+            }
+            const est1RM = Math.round(w * (1 + r / 30));
+            const pcts = [70, 80, 85, 90];
+            grid.innerHTML = pcts.map(p => {
+                const val = Math.round((est1RM * (p / 100)) * 2) / 2;
+                return `<div class="pct-box">${p}% (1RM: ${est1RM})<strong>${val} kg</strong></div>`;
             }).join('');
         }
 
@@ -1694,18 +2253,27 @@
                 return;
             }
 
-            const maxWeight = Math.max(...exLogs.map(l => l.weight));
-            const max1RM = Math.max(...exLogs.map(l => Math.round(l.weight * (1 + l.reps / 30))));
-            const totalTons = (exLogs.reduce((s, l) => s + l.weight * l.reps, 0) / 1000).toFixed(1);
+            const maxWeight = Math.max(...exLogs.map(l => l.weight || 0));
+            const max1RM = Math.max(...exLogs.map(l => Math.round((l.weight || 0) * (1 + (l.reps || 0) / 30))));
+            const totalTons = (exLogs.reduce((s, l) => s + ((l.weight || 0) * (l.reps || 0)), 0) / 1000).toFixed(1);
 
             prEl.textContent = `${maxWeight} kg`;
             rmEl.textContent = `${max1RM} kg`;
             volEl.textContent = `${totalTons} t`;
 
+            const wCalc = document.getElementById('calc-1rm-weight');
+            const rCalc = document.getElementById('calc-1rm-reps');
+            if (wCalc && rCalc && !wCalc.value && exLogs.length) {
+                const top = exLogs[exLogs.length - 1];
+                wCalc.value = top.weight || '';
+                rCalc.value = top.reps || '';
+            }
+            render1RMCalculator();
+
             const byDay = {};
             exLogs.forEach(l => {
                 const d = l.day || (l.date ? l.date.split(',')[0] : '');
-                if (!byDay[d] || l.weight > byDay[d]) byDay[d] = l.weight;
+                if (!byDay[d] || (l.weight || 0) > byDay[d]) byDay[d] = l.weight || 0;
             });
 
             drawLineChart(canvas, Object.keys(byDay).map(s => s.slice(0, 5)), Object.values(byDay), 'kg');
@@ -1763,6 +2331,55 @@
             });
         }
 
+        function saveUserHeight(val) {
+            const num = parseFloat(val);
+            userHeightCm = num > 0 ? num : null;
+            if (userHeightCm) {
+                localStorage.setItem('gym_user_height', String(userHeightCm));
+            } else {
+                localStorage.removeItem('gym_user_height');
+            }
+            renderBodyDeltas();
+        }
+
+        function fmtDelta(diff, unit) {
+            if (diff === null || diff === undefined || Number.isNaN(diff)) return '';
+            const rounded = Math.round(diff * 10) / 10;
+            const sign = rounded > 0 ? '+' : '';
+            return `${sign}${rounded} ${unit}`;
+        }
+
+        function renderBodyDeltas() {
+            const box = document.getElementById('body-deltas-box');
+            const hInput = document.getElementById('body-height');
+            if (hInput && userHeightCm && !hInput.value) {
+                hInput.value = userHeightCm;
+            }
+            if (!box || bodyLogs.length === 0) {
+                if (box) box.textContent = 'Brak zapisanych pomiarów.';
+                return;
+            }
+            const latest = bodyLogs[0];
+            const first = bodyLogs[bodyLogs.length - 1];
+            const prev = bodyLogs[1] || null;
+
+            const parts = [];
+            if (latest.weight && first.weight && bodyLogs.length > 1) {
+                parts.push(`Waga od startu: <strong>${fmtDelta(latest.weight - first.weight, 'kg')}</strong>`);
+            }
+            if (latest.waist && first.waist && bodyLogs.length > 1) {
+                parts.push(`Pas od startu: <strong>${fmtDelta(latest.waist - first.waist, 'cm')}</strong>`);
+            }
+            if (prev && latest.weight && prev.weight) {
+                parts.push(`Ostatnia zmiana wagi: <strong>${fmtDelta(latest.weight - prev.weight, 'kg')}</strong>`);
+            }
+            if (userHeightCm && latest.waist) {
+                const whtr = (latest.waist / userHeightCm).toFixed(2);
+                parts.push(`WHtR (pas/wzrost): <strong>${whtr}</strong>`);
+            }
+            box.innerHTML = parts.length ? parts.join(' • ') : 'Zapisano pierwszy pomiar — dodaj kolejne, aby śledzić różnice.';
+        }
+
         function addBodyMeasurement() {
             const weight = parseFloat(document.getElementById('body-weight').value);
             const waist = parseFloat(document.getElementById('body-waist').value) || null;
@@ -1801,6 +2418,7 @@
 
         function renderBodySection() {
             renderMuscleMap();
+            renderBodyDeltas();
 
             const heatmap = document.getElementById('activity-heatmap');
             const setsPerDay = {};
@@ -1876,7 +2494,17 @@
         }
 
         function downloadBackup() {
-            const payload = { version: 3.51, logs, plans, bodyLogs, theme: savedTheme, bgPreset: savedBgPreset, exportedAt: new Date().toISOString() };
+            const payload = {
+                version: 3.60,
+                logs,
+                plans,
+                bodyLogs,
+                customSuggestions: muscleExercisesMap,
+                userHeightCm,
+                theme: savedTheme,
+                bgPreset: savedBgPreset,
+                exportedAt: new Date().toISOString()
+            };
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -1899,6 +2527,14 @@
                         if (data.logs) logs = data.logs;
                         if (data.plans) plans = data.plans;
                         if (data.bodyLogs) bodyLogs = data.bodyLogs;
+                        if (data.customSuggestions) {
+                            muscleExercisesMap = data.customSuggestions;
+                            localStorage.setItem('gym_custom_suggestions', JSON.stringify(muscleExercisesMap));
+                        }
+                        if (data.userHeightCm) {
+                            userHeightCm = data.userHeightCm;
+                            localStorage.setItem('gym_user_height', String(userHeightCm));
+                        }
                         if (data.theme) setTheme(data.theme);
                         if (data.bgPreset) setBackgroundPreset(data.bgPreset);
                     }
@@ -1913,7 +2549,7 @@
 
         if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
             const swCode = `
-                const CACHE_NAME = 'progresshub-v3-5-1';
+                const CACHE_NAME = 'progresshub-v3-6-0';
                 self.addEventListener('install', e => {
                     e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(['./'])));
                     self.skipWaiting();
@@ -1932,6 +2568,7 @@
             navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
         }
 
+        initPinLock();
         setTheme(savedTheme);
         applyBackgroundStyle();
         refreshUI(true);
