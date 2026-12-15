@@ -6,7 +6,10 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#090a0d">
-    <title>ProgressHub v3.7.1 — Dziennik Treningowy</title>
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/png" href="./icon-512.png">
+    <link rel="apple-touch-icon" href="./icon-512.png">
+    <title>ProgressHub v3.7.2 — Dziennik Treningowy</title>
     <style>
         :root, [data-theme="violet"] {
             --primary: #8b5cf6;
@@ -2053,7 +2056,7 @@
                 plans.map((p, i) => `<option value="${i}">${p.name}</option>`).join('');
             if (prevPlanVal !== '') planSelect.value = prevPlanVal;
 
-            const firstDow = (monthDate.getDay() + 6) % 7; // Pn = 0, Nd = 6
+            const firstDow = (monthDate.getDay() + 6) % 7;
             const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
             const todayIso = getDateKey(new Date());
 
@@ -2924,7 +2927,7 @@
 
         function downloadBackup() {
             const payload = {
-                version: 3.71,
+                version: 3.72,
                 logs,
                 plans,
                 bodyLogs,
@@ -2983,9 +2986,9 @@
 
         if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
             const swCode = `
-                const CACHE_NAME = 'progresshub-v3-7-1';
+                const CACHE_NAME = 'progresshub-v3-7-2';
                 self.addEventListener('install', e => {
-                    e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(['./'])));
+                    e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(['./', './manifest.json', './icon-512.png'])));
                     self.skipWaiting();
                 });
                 self.addEventListener('fetch', e => {
